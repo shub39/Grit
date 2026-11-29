@@ -27,8 +27,8 @@ plugins {
 }
 
 val appName = "Grit"
-val appVersionCode = 6510
-val appVersionName = "6.5.1"
+val appVersionCode = 6520
+val appVersionName = "6.5.2"
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 

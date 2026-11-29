@@ -22,6 +22,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.ComposeRuntimeFlags
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,12 +35,15 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shub39.grit.billing.PaywallPage
 import com.shub39.grit.core.interfaces.BiometricUtils
+import com.shub39.grit.shared.ui.LocalBiometricAuth
 import com.shub39.grit.shared.ui.components.InitialLoading
 import com.shub39.grit.shared.ui.navigation.GritNavDisplay
 import com.shub39.grit.shared.ui.theme.GritTheme
 import com.shub39.grit.shared.ui.viewmodel.MainViewModel
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.init
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -82,12 +86,16 @@ class MainActivity : FragmentActivity() {
                 }
             }
 
-            if (showContent) {
-                GritNavDisplay { isPlusUser, onDismissRequest ->
-                    PaywallPage(isPlusUser = isPlusUser, onDismissRequest = onDismissRequest)
+            val biometricAuthenticator: suspend () -> Boolean = remember { ::authenticateBiometric }
+
+            CompositionLocalProvider(LocalBiometricAuth provides biometricAuthenticator) {
+                if (showContent) {
+                    GritNavDisplay { isPlusUser, onDismissRequest ->
+                        PaywallPage(isPlusUser = isPlusUser, onDismissRequest = onDismissRequest)
+                    }
+                } else {
+                    GritTheme(theme = state.theme) { InitialLoading() }
                 }
-            } else {
-                GritTheme(theme = state.theme) { InitialLoading() }
             }
         }
     }
@@ -122,6 +130,33 @@ class MainActivity : FragmentActivity() {
 
         biometricPrompt.authenticate(promptInfo)
     }
+
+    /** Bridges the callback based [showBiometricPrompt] into a suspending call for the UI layer. */
+    private suspend fun authenticateBiometric(): Boolean =
+        suspendCancellableCoroutine { continuation ->
+            showBiometricPrompt(
+                onSuccess = {
+                    mainViewModel.setAppUnlocked(true)
+                    continuation.resume(true)
+                },
+                onError = { errorCode, _ ->
+                    if (errorCode.isUserCancellation()) {
+                        Toast.makeText(
+                                this,
+                                "Biometric authentication required",
+                                Toast.LENGTH_SHORT,
+                            )
+                            .show()
+                    }
+                    continuation.resume(false)
+                },
+            )
+        }
+
+    private fun Int.isUserCancellation(): Boolean =
+        this == BiometricPrompt.ERROR_USER_CANCELED ||
+            this == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+            this == BiometricPrompt.ERROR_CANCELED
 
     private fun handleBiometricError(
         errorCode: Int,
