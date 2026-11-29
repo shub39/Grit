@@ -135,7 +135,10 @@ class MainActivity : FragmentActivity() {
     private suspend fun authenticateBiometric(): Boolean =
         suspendCancellableCoroutine { continuation ->
             showBiometricPrompt(
-                onSuccess = { continuation.resume(true) },
+                onSuccess = {
+                    mainViewModel.setAppUnlocked(true)
+                    continuation.resume(true)
+                },
                 onError = { errorCode, _ ->
                     if (errorCode.isUserCancellation()) {
                         Toast.makeText(
@@ -145,11 +148,7 @@ class MainActivity : FragmentActivity() {
                             )
                             .show()
                     }
-                    continuation.resume(
-                        errorCode == BiometricPrompt.ERROR_NO_BIOMETRICS ||
-                            errorCode == BiometricPrompt.ERROR_HW_NOT_PRESENT ||
-                            errorCode == BiometricPrompt.ERROR_HW_UNAVAILABLE
-                    )
+                    continuation.resume(false)
                 },
             )
         }
