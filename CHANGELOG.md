@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.5.2
+- Fixed biometric auth toggle behavior #290
+- Removed Habit title animation
+
 ## 6.5.1
 - Fixed Task edit dropdown UI not themed properly
 
