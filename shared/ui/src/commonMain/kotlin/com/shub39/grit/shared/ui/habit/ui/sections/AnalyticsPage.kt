@@ -72,8 +72,6 @@ import com.shub39.grit.shared.ui.habit.ui.component.stats.Targets
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeekDayBreakdown
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeeklyActivity
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeeklyHeatMap
-import com.shub39.grit.shared.ui.navigation.HabitTitleKey
-import com.shub39.grit.shared.ui.navigation.gritSharedBounds
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import grit.shared.ui.generated.resources.*
@@ -127,9 +125,7 @@ fun AnalyticsPage(
                 title = {
                     Text(
                         text = currentHabit.habit.title,
-                        modifier =
-                            Modifier.gritSharedBounds(HabitTitleKey(currentHabit.habit.id))
-                                .basicMarquee(),
+                        modifier = Modifier.basicMarquee(),
                         fontFamily = flexFontEmphasis(),
                     )
                 },

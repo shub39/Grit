@@ -14,12 +14,19 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.grit.shared.ui.navigation
+package com.shub39.grit.shared.ui
 
-import kotlin.jvm.JvmInline
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
- * Shared key for the habit title, which travels between the habit card in the habits list and the
- * title of the habit analytics page.
+ * Suspending biometric authenticator supplied by the platform host.
+ *
+ * Returns `true` when the user is authenticated, and also when the platform has no biometrics to
+ * offer. Hosts without biometric support (desktop, previews) can rely on the default and never
+ * provide a value.
  */
-@JvmInline value class HabitTitleKey(val habitId: Long)
+val LocalBiometricAuth: ProvidableCompositionLocal<suspend () -> Boolean> =
+    staticCompositionLocalOf {
+        { true }
+    }

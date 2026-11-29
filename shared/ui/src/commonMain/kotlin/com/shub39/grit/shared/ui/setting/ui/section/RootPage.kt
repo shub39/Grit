@@ -33,6 +33,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.settings.Sections
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.GritPreviewWrapper
+import com.shub39.grit.shared.ui.LocalBiometricAuth
 import com.shub39.grit.shared.ui.components.ExpressiveSwitch
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.ExpressiveTopBarStyle
@@ -59,6 +62,7 @@ import com.shub39.grit.shared.ui.setting.SettingsState
 import com.shub39.grit.shared.ui.setting.ui.component.LocalePickerSheet
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import grit.shared.ui.generated.resources.*
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -76,6 +80,10 @@ fun RootPage(
     onNavigateToAppInfo: () -> Unit,
 ) {
     var showLocalePicker by rememberSaveable { mutableStateOf(false) }
+    var isAuthenticating by remember { mutableStateOf(false) }
+
+    val authenticate = LocalBiometricAuth.current
+    val scope = rememberCoroutineScope()
 
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
@@ -214,8 +222,22 @@ fun RootPage(
                                 trailingContent = {
                                     ExpressiveSwitch(
                                         checked = state.isBiometricLockOn == true,
-                                        onCheckedChange = {
-                                            onAction(SettingsAction.ChangeBiometricLock(it))
+                                        enabled = !isAuthenticating,
+                                        onCheckedChange = { checked ->
+                                            scope.launch {
+                                                isAuthenticating = true
+                                                try {
+                                                    if (authenticate()) {
+                                                        onAction(
+                                                            SettingsAction.ChangeBiometricLock(
+                                                                checked
+                                                            )
+                                                        )
+                                                    }
+                                                } finally {
+                                                    isAuthenticating = false
+                                                }
+                                            }
                                         },
                                     )
                                 },
