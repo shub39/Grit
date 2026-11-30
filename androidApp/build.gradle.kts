@@ -14,8 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -82,23 +80,8 @@ android {
 
     productFlavors {
         create("play") {
-            val localProperties = Properties()
-            val localFile = rootProject.file("local.properties")
-
-            if (localFile.exists()) localProperties.load(localFile.inputStream())
-
-            val postHogApiKey = localProperties.getProperty("POSTHOG_API_KEY") ?: ""
-            val postHogHost = localProperties.getProperty("POSTHOG_HOST") ?: ""
-
-            if (postHogHost.isBlank() || postHogApiKey.isBlank()) {
-                println("WARNING: POSTHOG_API_KEY and POSTHOG_HOST must be set in local.properties")
-            }
-
             dimension = "version"
             versionNameSuffix = "-play"
-
-            buildConfigField("String", "POSTHOG_API_KEY", "\"$postHogApiKey\"")
-            buildConfigField("String", "POSTHOG_HOST", "\"$postHogHost\"")
         }
         create("foss") { dimension = "version" }
     }
@@ -154,7 +137,6 @@ dependencies {
 
     "playImplementation"(libs.purchases)
     "playImplementation"(libs.purchases.ui)
-    "playImplementation"(libs.posthog)
 
     implementation(libs.filekit.core)
     implementation(libs.filekit.dialogs)

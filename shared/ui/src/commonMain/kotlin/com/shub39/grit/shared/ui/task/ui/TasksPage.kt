@@ -41,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,17 +77,12 @@ fun TasksPage(
     state: TaskState,
     onAction: (TaskAction) -> Unit,
 ) {
-    LaunchedEffect(Unit) { onAction(TaskAction.OnTasksOpened) }
-
     var showCategoryEditor by rememberSaveable { mutableStateOf(false) }
 
     TaskList(
         state = state,
         onAction = onAction,
-        onEditCategories = {
-            onAction(TaskAction.OnTaskCategorySheetOpened)
-            showCategoryEditor = true
-        },
+        onEditCategories = { showCategoryEditor = true },
         isPlusUser = isPlusUser,
         onOpenPaywall = onOpenPaywall,
     )
@@ -97,10 +91,7 @@ fun TasksPage(
         CategoryEditDialog(
             state = state,
             onAction = onAction,
-            onDismissRequest = {
-                onAction(TaskAction.OnTaskCategorySheetDismissed)
-                showCategoryEditor = false
-            },
+            onDismissRequest = { showCategoryEditor = false },
         )
     }
 }

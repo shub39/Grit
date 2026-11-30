@@ -16,13 +16,11 @@
  */
 package com.shub39.grit.di
 
-import com.shub39.grit.core.AnalyticsEvent
 import com.shub39.grit.core.GritLogger
 import com.shub39.grit.core.billing.BillingHandler
 import com.shub39.grit.core.billing.SubscriptionResult
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.interfaces.AlarmScheduler
-import com.shub39.grit.core.interfaces.AnalyticsWrapper
 import com.shub39.grit.core.interfaces.AppNotificationManager
 import com.shub39.grit.core.interfaces.BiometricUtils
 import com.shub39.grit.core.tasks.SubTask
@@ -58,14 +56,6 @@ class GritModules {
             override suspend fun userResult(): SubscriptionResult = SubscriptionResult.Subscribed
 
             override suspend fun isFoss(): Boolean = true
-        }
-
-    @Single
-    fun provideAnalyticsWrapper(): AnalyticsWrapper =
-        object : AnalyticsWrapper {
-            override fun trackEvent(event: AnalyticsEvent, properties: Map<String, Any>) {
-                GritLogger.d("Analytics", "${event.name}: $properties")
-            }
         }
 
     @Single

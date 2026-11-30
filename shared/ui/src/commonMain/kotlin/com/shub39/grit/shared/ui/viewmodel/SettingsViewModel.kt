@@ -19,8 +19,6 @@ package com.shub39.grit.shared.ui.viewmodel
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.grit.core.AnalyticsEvent
-import com.shub39.grit.core.interfaces.AnalyticsWrapper
 import com.shub39.grit.core.interfaces.BiometricUtils
 import com.shub39.grit.core.interfaces.ChangelogManager
 import com.shub39.grit.core.interfaces.SettingsDatastore
@@ -52,7 +50,6 @@ class SettingsViewModel(
     @Provided private val settingsDatastore: SettingsDatastore,
     @Provided private val changelogManager: ChangelogManager,
     @Provided private val biometricUtils: BiometricUtils,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     private var observeJob: Job? = null
 
@@ -71,69 +68,21 @@ class SettingsViewModel(
     fun onAction(action: SettingsAction) =
         viewModelScope.launch {
             when (action) {
-                is ChangeAmoled -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.LOOK_AND_FEEL_UPDATED,
-                        mapOf("setting" to "ChangeAmoled", "value" to action.pref),
-                    )
-                    themeDatastore.setAmoledPref(action.pref)
-                }
+                is ChangeAmoled -> themeDatastore.setAmoledPref(action.pref)
 
-                is ChangeAppTheme -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.LOOK_AND_FEEL_UPDATED,
-                        mapOf("setting" to "ChangeAppTheme", "value" to action.appTheme.name),
-                    )
-                    themeDatastore.setAppTheme(action.appTheme)
-                }
+                is ChangeAppTheme -> themeDatastore.setAppTheme(action.appTheme)
 
-                is ChangeIs24Hr -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.SETTINGS_UPDATED,
-                        mapOf("setting" to "ChangeIs24Hr", "value" to action.pref),
-                    )
-                    settingsDatastore.setIs24Hr(action.pref)
-                }
+                is ChangeIs24Hr -> settingsDatastore.setIs24Hr(action.pref)
 
-                is ChangeMaterialYou -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.LOOK_AND_FEEL_UPDATED,
-                        mapOf("setting" to "ChangeMaterialYou", "value" to action.pref),
-                    )
-                    themeDatastore.setMaterialYou(action.pref)
-                }
+                is ChangeMaterialYou -> themeDatastore.setMaterialYou(action.pref)
 
-                is ChangePaletteStyle -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.LOOK_AND_FEEL_UPDATED,
-                        mapOf("setting" to "ChangePaletteStyle", "value" to action.style.name),
-                    )
-                    themeDatastore.setPaletteStyle(action.style)
-                }
+                is ChangePaletteStyle -> themeDatastore.setPaletteStyle(action.style)
 
-                is ChangeSeedColor -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.LOOK_AND_FEEL_UPDATED,
-                        mapOf("setting" to "ChangeSeedColor"),
-                    )
-                    themeDatastore.setSeedColor(action.color.toArgb())
-                }
+                is ChangeSeedColor -> themeDatastore.setSeedColor(action.color.toArgb())
 
-                is ChangeStartOfTheWeek -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.SETTINGS_UPDATED,
-                        mapOf("setting" to "ChangeStartOfTheWeek", "value" to action.pref.name),
-                    )
-                    settingsDatastore.setStartOfWeek(action.pref)
-                }
+                is ChangeStartOfTheWeek -> settingsDatastore.setStartOfWeek(action.pref)
 
-                is ChangeStartingPage -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.SETTINGS_UPDATED,
-                        mapOf("setting" to "ChangeStartingPage", "value" to action.page.name),
-                    )
-                    settingsDatastore.setStartingPage(action.page)
-                }
+                is ChangeStartingPage -> settingsDatastore.setStartingPage(action.page)
 
                 OnResetBackupState -> {
                     _state.update { it.copy(backupState = BackupState()) }
@@ -145,10 +94,6 @@ class SettingsViewModel(
                     }
 
                     exportRepo.exportToJson()
-                    analytics.trackEvent(
-                        AnalyticsEvent.BACKUP_CREATED,
-                        mapOf("status" to "success"),
-                    )
 
                     _state.update {
                         it.copy(backupState = it.backupState.copy(exportState = EXPORTED))
@@ -161,10 +106,6 @@ class SettingsViewModel(
                     }
 
                     val result = restoreRepo.restoreData()
-                    analytics.trackEvent(
-                        AnalyticsEvent.BACKUP_RESTORED,
-                        mapOf("status" to result.toString()),
-                    )
 
                     _state.update {
                         it.copy(
@@ -180,49 +121,13 @@ class SettingsViewModel(
                     }
                 }
 
-                is ChangePauseNotifications -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.SETTINGS_UPDATED,
-                        mapOf("setting" to "ChangePauseNotifications", "value" to action.pref),
-                    )
-                    settingsDatastore.setNotifications(action.pref)
-                }
+                is ChangePauseNotifications -> settingsDatastore.setNotifications(action.pref)
 
-                is ChangeFontPref -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.LOOK_AND_FEEL_UPDATED,
-                        mapOf("setting" to "ChangeFontPref", "value" to action.font.name),
-                    )
-                    themeDatastore.setFontPref(action.font)
-                }
+                is ChangeFontPref -> themeDatastore.setFontPref(action.font)
 
-                is ChangeBiometricLock -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.SETTINGS_UPDATED,
-                        mapOf("setting" to "ChangeBiometricLock", "value" to action.pref),
-                    )
-                    settingsDatastore.setBiometricPref(action.pref)
-                }
+                is ChangeBiometricLock -> settingsDatastore.setBiometricPref(action.pref)
 
-                is ChangeReorderTasks -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.SETTINGS_UPDATED,
-                        mapOf("setting" to "ChangeReorderTasks", "value" to action.pref),
-                    )
-                    settingsDatastore.setTaskReorderPref(action.pref)
-                }
-
-                OnSettingsOpened -> {
-                    analytics.trackEvent(AnalyticsEvent.SETTINGS_OPENED, emptyMap())
-                }
-
-                OnAboutViewed -> {
-                    analytics.trackEvent(AnalyticsEvent.ABOUT_VIEWED, emptyMap())
-                }
-
-                OnChangelogViewed -> {
-                    analytics.trackEvent(AnalyticsEvent.CHANGELOG_VIEWED, emptyMap())
-                }
+                is ChangeReorderTasks -> settingsDatastore.setTaskReorderPref(action.pref)
             }
         }
 

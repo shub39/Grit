@@ -11,7 +11,6 @@ struct GritApp: App {
                 alarms: LocalAlarmBridge(),
                 notifications: LocalNotificationBridge(),
                 billing: StubBillingBridge(),
-                analytics: ConsoleAnalyticsBridge(),
                 biometrics: LocalBiometricBridge()
             )
         )

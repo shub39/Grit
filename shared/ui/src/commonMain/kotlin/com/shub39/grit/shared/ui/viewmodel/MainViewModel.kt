@@ -18,9 +18,7 @@ package com.shub39.grit.shared.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.grit.core.AnalyticsEvent
 import com.shub39.grit.core.billing.BillingHandler
-import com.shub39.grit.core.interfaces.AnalyticsWrapper
 import com.shub39.grit.core.interfaces.SettingsDatastore
 import com.shub39.grit.core.interfaces.ThemeDatastore
 import com.shub39.grit.shared.ui.app.MainAppState
@@ -43,7 +41,6 @@ class MainViewModel(
     @Provided private val themeDatastore: ThemeDatastore,
     @Provided private val settingsDatastore: SettingsDatastore,
     @Provided private val billingHandler: BillingHandler,
-    @Provided private val analytics: AnalyticsWrapper,
 ) : ViewModel() {
     var observerJob: Job? = null
 
@@ -53,8 +50,7 @@ class MainViewModel(
         _state
             .asStateFlow()
             .onStart {
-                analytics.trackEvent(AnalyticsEvent.APP_OPENED, emptyMap())
-                checkSubscription(appStart = true)
+                checkSubscription()
                 observeDatastore()
             }
             .stateIn(
@@ -120,23 +116,16 @@ class MainViewModel(
             }
     }
 
-    private suspend fun checkSubscription(appStart: Boolean = false) {
+    private suspend fun checkSubscription() {
         _state.update { it.copy(isFoss = billingHandler.isFoss()) }
 
         val isSubscribed = billingHandler.userResult()
 
         when (isSubscribed) {
             Subscribed -> {
-                if (!_state.value.isUserSubscribed && !appStart) {
-                    analytics.trackEvent(AnalyticsEvent.PAYWALL_PURCHASED, emptyMap())
-                }
                 _state.update { it.copy(isUserSubscribed = true) }
             }
             else -> {}
         }
-    }
-
-    fun trackPaywallOpened() {
-        analytics.trackEvent(AnalyticsEvent.PAYWALL_OPENED, emptyMap())
     }
 }

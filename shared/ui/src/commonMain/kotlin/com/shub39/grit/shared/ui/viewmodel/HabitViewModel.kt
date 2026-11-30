@@ -18,12 +18,10 @@ package com.shub39.grit.shared.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.shub39.grit.core.AnalyticsEvent
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitRepo
 import com.shub39.grit.core.habits.HabitStatusHandler
 import com.shub39.grit.core.interfaces.AlarmScheduler
-import com.shub39.grit.core.interfaces.AnalyticsWrapper
 import com.shub39.grit.core.interfaces.SettingsDatastore
 import com.shub39.grit.shared.ui.habit.HabitFilter
 import com.shub39.grit.shared.ui.habit.HabitState
@@ -50,7 +48,6 @@ class HabitViewModel(
     @Provided private val scheduler: AlarmScheduler,
     @Provided private val repo: HabitRepo,
     @Provided private val datastore: SettingsDatastore,
-    @Provided private val analytics: AnalyticsWrapper,
     @Provided private val statusHandler: HabitStatusHandler,
 ) : ViewModel() {
     private var habitStatusJob: Job? = null
@@ -80,34 +77,13 @@ class HabitViewModel(
     fun onAction(action: HabitsAction) {
         viewModelScope.launch {
             when (action) {
-                is AddHabit -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.HABIT_CREATED,
-                        mapOf(
-                            "has_reminder" to action.habit.reminder,
-                            "is_measurable" to action.habit.isMeasurable,
-                        ),
-                    )
-                    upsertHabit(action.habit)
-                }
+                is AddHabit -> upsertHabit(action.habit)
 
-                is DeleteHabit -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.HABIT_DELETED,
-                        mapOf("has_reminder" to action.habit.reminder),
-                    )
-                    deleteHabit(action.habit)
-                }
+                is DeleteHabit -> deleteHabit(action.habit)
 
                 is InsertStatus -> insertHabitStatus(action.habit, action.date)
 
-                is UpdateHabit -> {
-                    analytics.trackEvent(
-                        AnalyticsEvent.HABIT_EDITED,
-                        mapOf("has_reminder" to action.habit.reminder),
-                    )
-                    upsertHabit(action.habit)
-                }
+                is UpdateHabit -> upsertHabit(action.habit)
 
                 ReorderHabits -> {
                     val currentList =
@@ -118,25 +94,12 @@ class HabitViewModel(
                     currentList.forEach { upsertHabit(it) }
                 }
 
-                is PrepareAnalytics -> {
-                    if (action.habit != null) {
-                        analytics.trackEvent(
-                            AnalyticsEvent.HABIT_ANALYTICS_VIEWED,
-                            mapOf("has_reminder" to action.habit.reminder),
-                        )
-                    }
+                is PrepareAnalytics ->
                     _state.update { it.copy(analyticsHabitId = action.habit?.id) }
-                }
 
-                OnAddHabitClicked -> {
-                    analytics.trackEvent(AnalyticsEvent.HABIT_SHEET_OPENED, emptyMap())
-                    _state.update { it.copy(showHabitAddSheet = true) }
-                }
+                OnAddHabitClicked -> _state.update { it.copy(showHabitAddSheet = true) }
 
-                DismissAddHabitDialog -> {
-                    analytics.trackEvent(AnalyticsEvent.HABIT_SHEET_DISMISSED, emptyMap())
-                    _state.update { it.copy(showHabitAddSheet = false) }
-                }
+                DismissAddHabitDialog -> _state.update { it.copy(showHabitAddSheet = false) }
 
                 is OnToggleCompactView -> datastore.setCompactView(action.pref)
 
@@ -176,18 +139,9 @@ class HabitViewModel(
 
                 is ChangeFilter -> _state.update { it.copy(selectedFilter = action.filter) }
 
-                is AddHabitCategory -> {
-                    if (action.category.id == 0L) {
-                        analytics.trackEvent(AnalyticsEvent.HABIT_CATEGORY_CREATED, emptyMap())
-                    } else {
-                        analytics.trackEvent(AnalyticsEvent.HABIT_CATEGORY_EDITED, emptyMap())
-                    }
-                    repo.upsertHabitCategory(action.category)
-                }
+                is AddHabitCategory -> repo.upsertHabitCategory(action.category)
 
                 is DeleteHabitCategory -> {
-                    analytics.trackEvent(AnalyticsEvent.HABIT_CATEGORY_DELETED, emptyMap())
-
                     _state.value.habitsWithAnalytics
                         .filter { it.habit.categoryId == action.category.id }
                         .forEach { scheduler.cancel(it.habit) }
@@ -213,22 +167,6 @@ class HabitViewModel(
                 is ChangeAnalyticsCategory -> {
                     selectedAnalyticsCategory.value = action.categoryId
                     _state.update { it.copy(analyticsCategoryId = action.categoryId) }
-                }
-
-                OnHabitCategorySheetOpened -> {
-                    analytics.trackEvent(AnalyticsEvent.HABIT_CATEGORY_SHEET_OPENED, emptyMap())
-                }
-
-                OnHabitCategorySheetDismissed -> {
-                    analytics.trackEvent(AnalyticsEvent.HABIT_CATEGORY_SHEET_DISMISSED, emptyMap())
-                }
-
-                OnHabitsOpened -> {
-                    analytics.trackEvent(AnalyticsEvent.HABITS_OPENED, emptyMap())
-                }
-
-                OnOverallAnalyticsViewed -> {
-                    analytics.trackEvent(AnalyticsEvent.OVERALL_ANALYTICS_VIEWED, emptyMap())
                 }
 
                 is HabitsAction.InsertMeasuredStatus -> {
@@ -322,7 +260,6 @@ class HabitViewModel(
         if (isHabitCompleted) {
             repo.deleteHabitStatus(habit.id, date)
         } else {
-            analytics.trackEvent(AnalyticsEvent.HABIT_COMPLETED, emptyMap())
             statusHandler.complete(habit, date)
         }
     }
@@ -333,7 +270,6 @@ class HabitViewModel(
             return
         }
 
-        analytics.trackEvent(AnalyticsEvent.HABIT_COMPLETED, emptyMap())
         statusHandler.log(habit, date, value)
     }
 }
