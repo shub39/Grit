@@ -90,6 +90,6 @@
     <string name="category">Catégorie</string>
     <string name="no_category">Aucun</string>
     <string name="all">Toutes</string>
-    <string name="today">Aujourd'hui</string>
+    <string name="today">Aujourd\'hui</string>
     <string name="delete_habit_category">Êtes-vous sûr? Toutes les habitudes dans cette catégorie seront supprimées</string>
 </resources>

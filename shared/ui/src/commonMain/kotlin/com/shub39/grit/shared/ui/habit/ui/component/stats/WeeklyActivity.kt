@@ -72,8 +72,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun WeeklyActivity(lineChartData: List<Double>, modifier: Modifier = Modifier) {
-    var selectedTimePeriod by rememberSaveable { mutableStateOf(WeeklyTimePeriod.MONTHS_2) }
+fun WeeklyActivity(
+    lineChartData: List<Double>,
+    modifier: Modifier = Modifier,
+    // Screenshot seam: the period the chart starts on, the toggle still owns it afterwards.
+    initialTimePeriod: WeeklyTimePeriod = WeeklyTimePeriod.MONTHS_2,
+) {
+    var selectedTimePeriod by rememberSaveable { mutableStateOf(initialTimePeriod) }
     val max =
         remember(selectedTimePeriod, lineChartData) {
             lineChartData

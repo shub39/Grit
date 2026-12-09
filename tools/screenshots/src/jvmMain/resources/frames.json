@@ -1,0 +1,103 @@
+[
+  {
+    "file": "1.png",
+    "headline": "Manage Tasks",
+    "screen": "TASKS",
+    "layout": "PHONE",
+    "background": "#ffa83d",
+    "seedColor": "#ffa83d",
+    "headlineColor": "#1b1103"
+  },
+  {
+    "file": "2.png",
+    "headline": "Track Habits",
+    "screen": "HABITS",
+    "layout": "PHONE",
+    "background": "#4fd8f2",
+    "seedColor": "#58c8f0",
+    "headlineColor": "#06303f"
+  },
+  {
+    "file": "3.png",
+    "headline": "Visualize Progress",
+    "screen": "OVERALL_ANALYTICS",
+    "layout": "PHONE",
+    "background": "#ffae7a",
+    "seedColor": "#ffae7a",
+    "headlineColor": "#33180a"
+  },
+  {
+    "file": "4.png",
+    "headline": "Material You",
+    "screen": "HABIT_ANALYTICS",
+    "layout": "PHONE",
+    "habit": "exercise",
+    "background": "#8fdc93",
+    "seedColor": "#8fdc93",
+    "headlineColor": "#0b2c10"
+  },
+  {
+    "file": "5.png",
+    "headline": "Free and Opensource",
+    "screen": "HABIT_ANALYTICS",
+    "layout": "PHONE",
+    "habit": "readBooks",
+    "gridScrollItem": 3,
+    "background": "#ffa79a",
+    "seedColor": "#ffa79a",
+    "headlineColor": "#3a1108"
+  },
+  {
+    "file": "7.png",
+    "headline": "Manage Tasks",
+    "screen": "TASKS",
+    "layout": "WIDE",
+    "background": "#ff7a45",
+    "seedColor": "#e8834a",
+    "headlineColor": "#2a0d02"
+  },
+  {
+    "file": "8.png",
+    "headline": "Track Habits",
+    "screen": "HABITS_ANALYTICS_SPLIT",
+    "layout": "WIDE",
+    "habit": "exercise",
+    "background": "#ffc61a",
+    "seedColor": "#ffb020",
+    "headlineColor": "#33260a"
+  },
+  {
+    "file": "9.png",
+    "headline": "Material You",
+    "screen": "ANALYTICS_CALENDAR_SPLIT",
+    "layout": "WIDE",
+    "habit": "exercise",
+    "gridScrollItem": 3,
+    "background": "#86b8e8",
+    "seedColor": "#86b8e8",
+    "headlineColor": "#0a2033"
+  },
+  {
+    "file": "10.png",
+    "headline": "Visualize Progress",
+    "screen": "HABITS_OVERALL_SPLIT",
+    "layout": "WIDE",
+    "habitCategory": "Fitness",
+    "background": "#7ed47e",
+    "seedColor": "#7ed47e",
+    "headlineColor": "#0a2a0a"
+  },
+  {
+    "file": "11.png",
+    "headline": "Free and Opensource",
+    "screen": "ANALYTICS_CALENDAR_SPLIT",
+    "layout": "WIDE",
+    "habit": "exercise",
+    "gridScrollItem": 3,
+    "weeklyPeriod": "MONTHS_4",
+    "calendarType": "MONTH",
+    "background": "#f9b4c4",
+    "seedColor": "#f9b4c4",
+    "headlineColor": "#3a0e18"
+  }
+]

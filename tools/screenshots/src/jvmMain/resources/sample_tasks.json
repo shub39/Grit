@@ -1,0 +1,40 @@
+{
+  "categories": [
+    { "id": 1, "name": "Academics", "index": 0, "color": "#FF7043" },
+    { "id": 2, "name": "Chores", "index": 1, "color": "#42A5F5" }
+  ],
+  "tasks": [
+    {
+      "category": "Academics",
+      "title": "Prepare for Exams",
+      "subTasks": [
+        { "title": "Revise computer networks", "status": true },
+        { "title": "Review important notes" },
+        { "title": "Practice PYQs", "reminderInDays": 1, "reminderAt": "12:00" }
+      ]
+    },
+    {
+      "category": "Academics",
+      "title": "Submit Economics Assignments",
+      "reminderInDays": 5,
+      "reminderAt": "22:00"
+    },
+    {
+      "category": "Academics",
+      "title": "Ask Professor to review new Ideas"
+    },
+    {
+      "category": "Chores",
+      "title": "Laundry"
+    },
+    {
+      "category": "Chores",
+      "title": "Get Groceries",
+      "subTasks": [
+        { "title": "Tomatoes" },
+        { "title": "Broccoli" },
+        { "title": "Cheese" }
+      ]
+    }
+  ]
+}

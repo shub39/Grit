@@ -27,6 +27,7 @@ biometric = "1.4.0-alpha02"
 truth = "1.4.5"
 compose-multiplatform = "1.13.0-rc01"
 compose-windowsizeclass = "1.9.0"
+window-core = "1.5.1"
 kotlinx-coroutines = "1.11.0"
 confetti = "0.9.0"
 kotlinx-serialization-json = "1.13.0"
@@ -68,6 +69,7 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-mu
 compose-ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
 compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
 compose-windowsizeclass = { module = "org.jetbrains.compose.material3:material3-window-size-class", version.ref = "compose-windowsizeclass" }
+androidx-window-core = { module = "androidx.window:window-core", version.ref = "window-core" }
 
 # Koin
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }

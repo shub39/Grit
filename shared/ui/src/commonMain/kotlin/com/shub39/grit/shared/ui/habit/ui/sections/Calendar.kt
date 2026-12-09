@@ -87,9 +87,11 @@ fun Calendar(
     onDateClick: (Habit, LocalDate, Double?) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    // Screenshot seam: the calendar starts on the month or the year view.
+    initialType: CalendarType = CalendarType.MONTH,
 ) {
     var showInsertStatusDialog by remember { mutableStateOf<ShowInsertStatus?>(null) }
-    var calendarType by rememberSaveable { mutableStateOf(CalendarType.MONTH) }
+    var calendarType by rememberSaveable { mutableStateOf(initialType) }
 
     val currentHabit =
         state.habitsWithAnalytics.find { it.habit.id == state.analyticsHabitId } ?: return
