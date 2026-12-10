@@ -186,6 +186,7 @@ fun HabitsList(
                     onAction = onAction,
                     onNavigateToPaywall = onNavigateToPaywall,
                     isUserSubscribed = isUserSubscribed,
+                    modifier = Modifier.padding(start = 32.dp)
                 )
             },
         ) { padding ->
