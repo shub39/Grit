@@ -63,11 +63,6 @@ interface IosBillingBridge {
     fun isFoss(): Boolean
 }
 
-/** Implemented in the SwiftUI app. */
-interface IosAnalyticsBridge {
-    fun track(event: String, properties: Map<String, String>)
-}
-
 /** Implemented in the iOS app, usually on top of `LocalAuthentication`. */
 interface IosBiometricBridge {
     fun getAuthenticators(): Int
@@ -90,7 +85,6 @@ class IosPlatformServices(
     val alarms: IosAlarmBridge,
     val notifications: IosNotificationBridge,
     val billing: IosBillingBridge,
-    val analytics: IosAnalyticsBridge,
     val biometrics: IosBiometricBridge,
 ) {
     constructor() :
@@ -98,7 +92,6 @@ class IosPlatformServices(
             alarms = NoopAlarmBridge,
             notifications = NoopNotificationBridge,
             billing = NoopBillingBridge,
-            analytics = NoopAnalyticsBridge,
             biometrics = NoopBiometricBridge,
         )
 }
@@ -121,10 +114,6 @@ internal object NoopBillingBridge : IosBillingBridge {
     override fun isPlusUser(): Boolean = false
 
     override fun isFoss(): Boolean = false
-}
-
-internal object NoopAnalyticsBridge : IosAnalyticsBridge {
-    override fun track(event: String, properties: Map<String, String>) = Unit
 }
 
 internal object NoopBiometricBridge : IosBiometricBridge {

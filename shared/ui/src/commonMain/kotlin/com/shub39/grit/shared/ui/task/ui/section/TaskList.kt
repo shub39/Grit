@@ -188,10 +188,7 @@ fun TaskList(
                             state = state,
                             isReorderMode = editState,
                             onAction = onAction,
-                            onAddCategoryClick = {
-                                onAction(TaskAction.OnTaskCategorySheetOpened)
-                                showCategoryAddSheet = true
-                            },
+                            onAddCategoryClick = { showCategoryAddSheet = true },
                             onEditCategoriesClick = onEditCategories,
                             isExpanded = !windowSizeClass.isWidthCompact(),
                             onReorderModeChange = { editState = it },
@@ -289,14 +286,10 @@ fun TaskList(
 
         if (showCategoryAddSheet) {
             CategoryUpsertSheet(
-                onDismiss = {
-                    onAction(TaskAction.OnTaskCategorySheetDismissed)
-                    showCategoryAddSheet = false
-                },
+                onDismiss = { showCategoryAddSheet = false },
                 category = Category(name = "", color = CategoryColors.GRAY.color),
                 onUpsertCategory = {
                     onAction(TaskAction.AddCategory(it))
-                    onAction(TaskAction.OnTaskCategorySheetDismissed)
                     showCategoryAddSheet = false
                 },
             )
@@ -304,8 +297,6 @@ fun TaskList(
 
         showTaskUpsertSheet?.let { sheet ->
             if (state.currentCategory == null) return@let
-
-            LaunchedEffect(sheet) { onAction(TaskAction.OnTaskSheetOpened) }
 
             TaskUpsertSheet(
                 task =
@@ -321,15 +312,11 @@ fun TaskList(
                         is Edit -> sheet.task
                     },
                 categories = state.tasks.keys.toList(),
-                onDismissRequest = {
-                    onAction(TaskAction.OnTaskSheetDismissed)
-                    showTaskUpsertSheet = null
-                },
+                onDismissRequest = { showTaskUpsertSheet = null },
                 isEditSheet = sheet is ShowTaskUpsertSheet.Edit,
                 is24Hr = state.is24Hour,
                 onUpsert = {
                     onAction(TaskAction.UpsertTask(it))
-                    onAction(TaskAction.OnTaskSheetDismissed)
                     showTaskUpsertSheet = null
                 },
                 onDelete = {
@@ -337,15 +324,12 @@ fun TaskList(
                         is Edit -> onAction(TaskAction.DeleteTask(sheet.task))
                         else -> {}
                     }
-                    onAction(TaskAction.OnTaskSheetDismissed)
                     showTaskUpsertSheet = null
                 },
             )
         }
 
         showSubTaskUpsertSheet?.let { sheet ->
-            LaunchedEffect(Unit) { onAction(TaskAction.OnSubTaskSheetOpened) }
-
             SubTaskUpsertSheet(
                 subTask =
                     when (sheet) {
@@ -353,10 +337,7 @@ fun TaskList(
                         is Edit -> sheet.subTask
                     },
                 isEditSheet = sheet is ShowSubTaskUpsertSheet.Edit,
-                onDismissRequest = {
-                    onAction(TaskAction.OnSubTaskSheetDismissed)
-                    showSubTaskUpsertSheet = null
-                },
+                onDismissRequest = { showSubTaskUpsertSheet = null },
                 is24Hr = state.is24Hour,
                 onUpsert = {
                     onAction(TaskAction.UpsertSubTask(it))
@@ -373,8 +354,6 @@ fun TaskList(
         }
 
         if (showSubTasksFeaturePreview) {
-            LaunchedEffect(Unit) { onAction(OnSubTaskPreview) }
-
             SubTasksFeaturePreview(
                 is24Hr = state.is24Hour,
                 onOpenPaywall = {

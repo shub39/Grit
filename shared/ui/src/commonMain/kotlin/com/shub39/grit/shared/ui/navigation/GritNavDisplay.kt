@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
@@ -129,7 +128,6 @@ fun GritNavDisplay(
                                 )
 
                                 entry<Paywall>(metadata = verticalTransitionMetadata()) {
-                                    LaunchedEffect(Unit) { globalVM.trackPaywallOpened() }
                                     paywall(globalState.isUserSubscribed) {
                                         globalVM.updateSubscription()
                                         topLevelBackStack.removeLast()
@@ -156,8 +154,6 @@ private fun EntryProviderScope<Routes>.habitsScreens(
     entry<HabitsList>(metadata = ListDetailScene.listPane() + fadeTransitionMetadata()) {
         val viewModel = koinViewModel<HabitViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-
-        LaunchedEffect(Unit) { viewModel.onAction(OnHabitsOpened) }
 
         HabitsList(
             state = state,
@@ -219,8 +215,6 @@ private fun EntryProviderScope<Routes>.habitsScreens(
         val viewModel = koinViewModel<HabitViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
-        LaunchedEffect(Unit) { viewModel.onAction(OnOverallAnalyticsViewed) }
-
         OverallAnalytics(
             state = state,
             onAction = viewModel::onAction,
@@ -254,8 +248,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
     entry<SettingsHome>(metadata = TwoPaneScene.twoPane() + fadeTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-
-        LaunchedEffect(Unit) { viewModel.onAction(OnSettingsOpened) }
 
         RootPage(
             modifier = Modifier.background(colorScheme.background),
@@ -299,8 +291,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
 
-        LaunchedEffect(Unit) { viewModel.onAction(OnAboutViewed) }
-
         About(
             modifier = Modifier.background(colorScheme.background),
             versionName = state.currentVersion ?: "1.0.00-Demo",
@@ -311,8 +301,6 @@ private fun EntryProviderScope<Routes>.settingsScreens(
     entry<Changelog>(metadata = TwoPaneScene.twoPane() + horizontalTransitionMetadata()) {
         val viewModel = koinViewModel<SettingsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-
-        LaunchedEffect(Unit) { viewModel.onAction(OnChangelogViewed) }
 
         Changelog(
             modifier = Modifier.background(colorScheme.background),

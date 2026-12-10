@@ -58,10 +58,6 @@ sealed interface HabitsAction {
 
     data class FetchCompletedHabitsForDate(val date: LocalDate?) : HabitsAction
 
-    data object OnHabitsOpened : HabitsAction
-
-    data object OnOverallAnalyticsViewed : HabitsAction
-
     /** select the list filter (Today / All / category) */
     data class ChangeFilter(val filter: HabitFilter) : HabitsAction
 
@@ -74,8 +70,4 @@ sealed interface HabitsAction {
 
     /** scope overall analytics to a category, null = all habits */
     data class ChangeAnalyticsCategory(val categoryId: Long?) : HabitsAction
-
-    data object OnHabitCategorySheetOpened : HabitsAction
-
-    data object OnHabitCategorySheetDismissed : HabitsAction
 }

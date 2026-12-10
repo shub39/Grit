@@ -21,7 +21,6 @@ import android.app.Application
 import android.os.Build
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.shub39.grit.BuildConfig
-import com.shub39.grit.analytics.AnalyticsInitializer
 import com.shub39.grit.billing.BillingInitializer
 import com.shub39.grit.core.GritLogger
 import com.shub39.grit.core.data.notification.GritNotificationManager
@@ -49,7 +48,6 @@ class GritApplication : Application() {
         }
 
         BillingInitializer().initialize(this)
-        AnalyticsInitializer().setup(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             val manager = GlanceAppWidgetManager(applicationContext)

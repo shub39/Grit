@@ -16,12 +16,10 @@
  */
 package com.shub39.grit.logic.ios
 
-import com.shub39.grit.core.AnalyticsEvent
 import com.shub39.grit.core.billing.BillingHandler
 import com.shub39.grit.core.billing.SubscriptionResult
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.interfaces.AlarmScheduler
-import com.shub39.grit.core.interfaces.AnalyticsWrapper
 import com.shub39.grit.core.interfaces.AppNotificationManager
 import com.shub39.grit.core.interfaces.BiometricUtils
 import com.shub39.grit.core.tasks.SubTask
@@ -153,12 +151,6 @@ internal class IosBillingHandler(private val bridge: IosBillingBridge) : Billing
         if (bridge.isPlusUser()) SubscriptionResult.Subscribed else SubscriptionResult.NotSubscribed
 
     override suspend fun isFoss(): Boolean = bridge.isFoss()
-}
-
-internal class IosAnalyticsWrapper(private val bridge: IosAnalyticsBridge) : AnalyticsWrapper {
-    override fun trackEvent(event: AnalyticsEvent, properties: Map<String, Any>) {
-        bridge.track(event.name, properties.mapValues { it.value.toString() })
-    }
 }
 
 internal class IosBiometricUtils(private val bridge: IosBiometricBridge) : BiometricUtils {

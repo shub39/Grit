@@ -77,12 +77,6 @@ final class StubBillingBridge: NSObject, IosBillingBridge {
     }
 }
 
-final class ConsoleAnalyticsBridge: NSObject, IosAnalyticsBridge {
-    func track(event: String, properties: [String: String]) {
-        print("[analytics] \(event) \(properties)")
-    }
-}
-
 final class LocalBiometricBridge: NSObject, IosBiometricBridge {
     func getAuthenticators() -> Int32 {
         let context = LAContext()

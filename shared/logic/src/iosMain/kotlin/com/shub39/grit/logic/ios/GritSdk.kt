@@ -34,7 +34,6 @@ import org.koin.mp.KoinPlatformTools
  *         alarms: LocalAlarmBridge(),
  *         notifications: LocalNotificationBridge(),
  *         billing: StubBillingBridge(),
- *         analytics: ConsoleAnalyticsBridge(),
  *         biometrics: LocalBiometricBridge()
  *     )
  * )

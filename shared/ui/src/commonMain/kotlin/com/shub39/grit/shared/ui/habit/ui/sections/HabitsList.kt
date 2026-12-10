@@ -172,14 +172,8 @@ fun HabitsList(
                             state = state,
                             onAction = onAction,
                             enabled = !state.editState,
-                            onAddCategoryClick = {
-                                onAction(HabitsAction.OnHabitCategorySheetOpened)
-                                showCategoryAddSheet = true
-                            },
-                            onEditCategoriesClick = {
-                                onAction(HabitsAction.OnHabitCategorySheetOpened)
-                                showCategoryEditor = true
-                            },
+                            onAddCategoryClick = { showCategoryAddSheet = true },
+                            onEditCategoriesClick = { showCategoryEditor = true },
                         )
                     },
                 )
@@ -192,6 +186,7 @@ fun HabitsList(
                     onAction = onAction,
                     onNavigateToPaywall = onNavigateToPaywall,
                     isUserSubscribed = isUserSubscribed,
+                    modifier = Modifier.padding(start = 32.dp)
                 )
             },
         ) { padding ->
@@ -211,13 +206,9 @@ fun HabitsList(
         if (showCategoryAddSheet) {
             HabitCategoryUpsertSheet(
                 category = HabitCategory(name = "", color = CategoryColors.GRAY.color),
-                onDismiss = {
-                    onAction(HabitsAction.OnHabitCategorySheetDismissed)
-                    showCategoryAddSheet = false
-                },
+                onDismiss = { showCategoryAddSheet = false },
                 onUpsertCategory = {
                     onAction(HabitsAction.AddHabitCategory(it))
-                    onAction(HabitsAction.OnHabitCategorySheetDismissed)
                     showCategoryAddSheet = false
                 },
             )
@@ -227,10 +218,7 @@ fun HabitsList(
             HabitCategoryEditDialog(
                 state = state,
                 onAction = onAction,
-                onDismissRequest = {
-                    onAction(HabitsAction.OnHabitCategorySheetDismissed)
-                    showCategoryEditor = false
-                },
+                onDismissRequest = { showCategoryEditor = false },
             )
         }
 

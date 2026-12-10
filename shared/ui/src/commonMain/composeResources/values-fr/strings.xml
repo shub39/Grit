@@ -19,7 +19,7 @@
     <string name="delete_tasks">Êtes-vous sûr de vouloir supprimer toutes les tâches accomplies ?</string>
     <string name="update_title">Mettre à jour le titre</string>
     <string name="edit_categories">Modifier les catégories</string>
-    <string name="delete_category">Êtes-vous sûr ? Toutes les tâches dans cette catégories seront supprimées</string>
+    <string name="delete_category">Êtes-vous sûr? Toutes les tâches dans cette catégories seront supprimées</string>
     <string name="add_category">Ajouter une catégorie</string>
     <string name="save">Enregistrer</string>
     <string name="add">Ajouter quelque chose</string>
@@ -87,4 +87,9 @@
     <string name="monthly">Mensuel</string>
     <string name="yearly">Annuel</string>
     <string name="consistency">Constance</string>
+    <string name="category">Catégorie</string>
+    <string name="no_category">Aucun</string>
+    <string name="all">Toutes</string>
+    <string name="today">Aujourd\'hui</string>
+    <string name="delete_habit_category">Êtes-vous sûr? Toutes les habitudes dans cette catégorie seront supprimées</string>
 </resources>

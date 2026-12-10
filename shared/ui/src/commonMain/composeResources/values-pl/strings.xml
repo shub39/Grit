@@ -64,7 +64,7 @@
     <string name="weekly_progress">Tygodniowy postęp</string>
     <string name="overall_analytics">Statystyki ogólne</string>
     <string name="unlock_more_plus">Zyskaj więcej z Plus</string>
-    <string name="unlock_plus">Zyskaj z Plus</string>
+    <string name="unlock_plus">Odblokuj z Plus</string>
     <string name="grit_plus">Grit Plus</string>
     <string name="monthly_progress">Miesięczny postęp</string>
     <string name="week_breakdown">Podział na dni tygodnia</string>
@@ -84,4 +84,23 @@
     <string name="consistency">Konsekwentność</string>
     <string name="monthly">Miesięczny</string>
     <string name="yearly">Roczny</string>
+    <string name="category">Kategoria</string>
+    <string name="no_category">Brak</string>
+    <string name="all">Wszystkie</string>
+    <string name="today">Dzisiaj</string>
+    <string name="delete_habit_category">Jesteś pewien? Wszystkie nawyki z tej kategorii zostaną usunięte</string>
+    <string name="bmc_desc">Wesprzyj mnie poprzez małą dotację</string>
+    <string name="translate_desc">Tłumacz Grit na twój język</string>
+    <string name="system_default">Domyślne systemu</string>
+    <string name="quarterly">Kwartalnie</string>
+    <string name="weekly">Tygodniowo</string>
+    <string name="daily">Dziennie</string>
+    <string name="add_subtasks">Dodaj podzadania</string>
+    <string name="habit_type">Typ nawyku</string>
+    <string name="target_value">Docelowa wartość</string>
+    <string name="target_unit">Docelowa jednostka</string>
+    <string name="yes_or_no">Tak lub nie</string>
+    <string name="measure_able">Wymierne</string>
+    <string name="add_status">Dodaj status</string>
+    <string name="targets">Cele</string>
 </resources>

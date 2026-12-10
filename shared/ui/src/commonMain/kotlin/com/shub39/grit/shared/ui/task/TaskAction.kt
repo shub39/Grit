@@ -40,20 +40,4 @@ sealed interface TaskAction {
     data class UpsertSubTask(val subTask: SubTask) : TaskAction
 
     data class DeleteSubTask(val subTask: SubTask) : TaskAction
-
-    data object OnTasksOpened : TaskAction
-
-    data object OnTaskSheetOpened : TaskAction
-
-    data object OnTaskSheetDismissed : TaskAction
-
-    data object OnSubTaskSheetOpened : TaskAction
-
-    data object OnSubTaskSheetDismissed : TaskAction
-
-    data object OnTaskCategorySheetOpened : TaskAction
-
-    data object OnTaskCategorySheetDismissed : TaskAction
-
-    data object OnSubTaskPreview : TaskAction
 }

@@ -1,0 +1,112 @@
+{
+  "categories": [
+    { "id": 1, "name": "Fitness", "index": 0, "color": "#FF7043" },
+    { "id": 2, "name": "Learning", "index": 1, "color": "#42A5F5" },
+    { "id": 3, "name": "Wellness", "index": 2, "color": "#66BB6A" },
+    { "id": 4, "name": "Productivity", "index": 3, "color": "#AB47BC" }
+  ],
+  "habits": [
+    {
+      "key": "exercise",
+      "title": "Exercise",
+      "description": "40 mins daily",
+      "time": "07:00",
+      "category": "Fitness",
+      "startedDaysAgo": 118,
+      "historyDays": 118,
+      "rate": 0.72,
+      "seed": 3,
+      "currentStreak": 8
+    },
+    {
+      "key": "practiceBass",
+      "title": "Practice Bass",
+      "description": "",
+      "time": "18:30",
+      "category": "Learning",
+      "startedDaysAgo": 96,
+      "historyDays": 96,
+      "rate": 0.61,
+      "seed": 11,
+      "currentStreak": 2
+    },
+    {
+      "key": "steps",
+      "title": "Steps",
+      "description": "Walk 10k steps a day",
+      "time": "08:00",
+      "category": "Fitness",
+      "targetValue": 10000.0,
+      "targetUnit": "steps",
+      "startedDaysAgo": 150,
+      "historyDays": 150,
+      "rate": 0.78,
+      "seed": 5,
+      "currentStreak": 5
+    },
+    {
+      "key": "meditate",
+      "title": "Meditate",
+      "description": "",
+      "time": "07:30",
+      "category": "Wellness",
+      "startedDaysAgo": 74,
+      "historyDays": 74,
+      "rate": 0.54,
+      "seed": 17,
+      "currentStreak": 1
+    },
+    {
+      "key": "learnSpanish",
+      "title": "Learn Spanish",
+      "description": "",
+      "time": "20:00",
+      "category": "Learning",
+      "startedDaysAgo": 62,
+      "historyDays": 62,
+      "rate": 0.46,
+      "seed": 23,
+      "currentStreak": 0
+    },
+    {
+      "key": "readBooks",
+      "title": "Read Books",
+      "description": "20 pages before bed",
+      "time": "22:00",
+      "category": "Learning",
+      "targetValue": 20.0,
+      "targetUnit": "pages",
+      "startedDaysAgo": 120,
+      "historyDays": 120,
+      "rate": 0.66,
+      "seed": 29,
+      "currentStreak": 6
+    },
+    {
+      "key": "drinkWater",
+      "title": "Drink 2L Water",
+      "description": "Finish the bottle",
+      "time": "09:00",
+      "category": "Wellness",
+      "targetValue": 2000.0,
+      "targetUnit": "ml",
+      "startedDaysAgo": 132,
+      "historyDays": 132,
+      "rate": 0.57,
+      "seed": 37,
+      "currentStreak": 3
+    },
+    {
+      "key": "journal",
+      "title": "Journal",
+      "description": "Three lines a day",
+      "time": "21:30",
+      "category": "Productivity",
+      "startedDaysAgo": 88,
+      "historyDays": 88,
+      "rate": 0.59,
+      "seed": 41,
+      "currentStreak": 4
+    }
+  ]
+}

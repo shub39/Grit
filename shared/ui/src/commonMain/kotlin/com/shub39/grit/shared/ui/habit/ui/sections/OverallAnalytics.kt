@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -75,6 +77,8 @@ fun OverallAnalytics(
     showNavigateBack: Boolean = true,
     isUserSubscribed: Boolean,
     modifier: Modifier = Modifier,
+    // Screenshot seam: lets a caller open the page scrolled to a card it wants to show.
+    gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
 
@@ -150,6 +154,7 @@ fun OverallAnalytics(
         val maxWidth = windowSizeClass.getGridMinWidth()
         LazierGrid(
             modifier = Modifier.fillMaxSize(),
+            state = gridState,
             columns = StaggeredGridCells.Adaptive(minSize = maxWidth),
             contentPadding = padding,
             horizontalArrangement = Arrangement.spacedBy(16.dp),

@@ -29,7 +29,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledIconButton
@@ -56,6 +58,7 @@ import com.kizitonwose.calendar.compose.heatmapcalendar.rememberHeatMapCalendarS
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
+import com.shub39.grit.core.habits.WeeklyTimePeriod
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.getGridMinWidth
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
@@ -91,6 +94,10 @@ fun AnalyticsPage(
     onNavigateToCalendar: () -> Unit,
     isUserSubscribed: Boolean,
     modifier: Modifier = Modifier,
+    // Screenshot seam: lets a caller open the page scrolled to a card it wants to show.
+    gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
+    // Screenshot seam: the period the weekly chart starts on.
+    weeklyTimePeriod: WeeklyTimePeriod = WeeklyTimePeriod.MONTHS_2,
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
 
@@ -187,6 +194,7 @@ fun AnalyticsPage(
         val maxWidth = windowSizeClass.getGridMinWidth()
         LazierGrid(
             modifier = Modifier.fillMaxSize(),
+            state = gridState,
             columns = StaggeredGridCells.Adaptive(minSize = maxWidth),
             contentPadding = padding,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -252,6 +260,7 @@ fun AnalyticsPage(
             item {
                 WeeklyActivity(
                     lineChartData = currentHabit.weeklyComparisonData,
+                    initialTimePeriod = weeklyTimePeriod,
                     modifier = Modifier.widthIn(max = maxWidth),
                 )
             }

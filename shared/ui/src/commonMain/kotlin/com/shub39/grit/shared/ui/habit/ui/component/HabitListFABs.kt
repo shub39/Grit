@@ -73,39 +73,21 @@ fun HabitListFABs(
         horizontalArrangement = if (isExpanded) Arrangement.Start else Arrangement.End,
         verticalAlignment = Alignment.Bottom,
     ) {
-        if (!isExpanded) {
-            OverallAnalyticsButton(
-                state = state,
-                fabVisible = fabVisible,
-                onNavigateToOverallAnalytics = onNavigateToOverallAnalytics,
-            )
+        OverallAnalyticsButton(
+            state = state,
+            fabVisible = fabVisible,
+            onNavigateToOverallAnalytics = onNavigateToOverallAnalytics,
+        )
 
-            Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
-            AddHabitButton(
-                fabVisible = fabVisible,
-                onAction = onAction,
-                state = state,
-                isUserSubscribed = isUserSubscribed,
-                onNavigateToPaywall = onNavigateToPaywall,
-            )
-        } else {
-            OverallAnalyticsButton(
-                state = state,
-                fabVisible = fabVisible,
-                onNavigateToOverallAnalytics = onNavigateToOverallAnalytics,
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            AddHabitButton(
-                fabVisible = fabVisible,
-                onAction = onAction,
-                state = state,
-                isUserSubscribed = isUserSubscribed,
-                onNavigateToPaywall = onNavigateToPaywall,
-            )
-        }
+        AddHabitButton(
+            fabVisible = fabVisible,
+            onAction = onAction,
+            state = state,
+            isUserSubscribed = isUserSubscribed,
+            onNavigateToPaywall = onNavigateToPaywall,
+        )
     }
 }
 
@@ -121,10 +103,10 @@ private fun RowScope.AddHabitButton(
         visible = fabVisible,
         enter =
             fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
         exit =
             fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
     ) {
         MediumFloatingActionButton(
             onClick = {
@@ -170,10 +152,10 @@ private fun RowScope.OverallAnalyticsButton(
         visible = state.habitsWithAnalytics.isNotEmpty() && fabVisible,
         enter =
             fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
         exit =
             fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
     ) {
         FloatingActionButton(
             onClick = onNavigateToOverallAnalytics,

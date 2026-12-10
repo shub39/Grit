@@ -18,7 +18,6 @@ package com.shub39.grit.logic.ios
 
 import com.shub39.grit.core.billing.BillingHandler
 import com.shub39.grit.core.interfaces.AlarmScheduler
-import com.shub39.grit.core.interfaces.AnalyticsWrapper
 import com.shub39.grit.core.interfaces.AppNotificationManager
 import com.shub39.grit.core.interfaces.BiometricUtils
 import com.shub39.grit.logic.di.LogicModules
@@ -43,9 +42,6 @@ class IosModules {
         IosNotificationManager(GritSdk.services.notifications)
 
     @Single fun getBillingHandler(): BillingHandler = GritSdk.billingHandler
-
-    @Single
-    fun getAnalyticsWrapper(): AnalyticsWrapper = IosAnalyticsWrapper(GritSdk.services.analytics)
 
     @Single fun getBiometricUtils(): BiometricUtils = IosBiometricUtils(GritSdk.services.biometrics)
 }
