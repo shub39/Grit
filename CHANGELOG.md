@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.5.3
+- Fixed UI issues #339
+- Updated translations
+- Misc UI and performance fixes
+
 ## 6.5.2
 - Fixed biometric auth toggle behavior #290
 - Removed Habit title animation
