@@ -128,6 +128,8 @@ class SettingsViewModel(
                 is ChangeBiometricLock -> settingsDatastore.setBiometricPref(action.pref)
 
                 is ChangeReorderTasks -> settingsDatastore.setTaskReorderPref(action.pref)
+
+                is ChangeProgressiveBlur -> themeDatastore.setProgressiveBlur(action.pref)
             }
         }
 
@@ -221,6 +223,15 @@ class SettingsViewModel(
                 settingsDatastore
                     .getBiometricLockPref()
                     .onEach { flow -> _state.update { it.copy(isBiometricLockOn = flow) } }
+                    .launchIn(this)
+
+                themeDatastore
+                    .getProgressiveBlurFlow()
+                    .onEach { flow ->
+                        _state.update {
+                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = flow))
+                        }
+                    }
                     .launchIn(this)
             }
         }

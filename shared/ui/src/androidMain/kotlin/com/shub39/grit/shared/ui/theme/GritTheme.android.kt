@@ -23,10 +23,12 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.rememberDynamicColorScheme
 import com.shub39.grit.core.theme.Theme
+import com.shub39.grit.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.grit.shared.ui.toFontRes
 import com.shub39.grit.shared.ui.toMPaletteStyle
 
@@ -57,10 +59,12 @@ actual fun GritTheme(theme: Theme, content: @Composable (() -> Unit)) {
             else -> dynamicColorScheme
         }
 
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = provideTypography(theme.font.toFontRes()),
-        content = content,
-    )
+    CompositionLocalProvider(LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = provideTypography(theme.font.toFontRes()),
+            content = content,
+        )
+    }
 }

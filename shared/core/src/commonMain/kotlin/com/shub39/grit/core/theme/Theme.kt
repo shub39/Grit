@@ -24,4 +24,5 @@ data class Theme(
     val font: Fonts = Fonts.FIGTREE,
     val paletteStyle: PaletteStyle = PaletteStyle.TONALSPOT,
     val seedColor: Int = 0xFFFFFF,
+    val isProgressiveBlurEnabled: Boolean = defaultProgressiveBlurEnabled(),
 )

@@ -103,4 +103,6 @@
     <string name="measure_able">Measurable</string>
     <string name="add_status">Add Status</string>
     <string name="targets">Targets</string>
+    <string name="progressive_blur">Progressive blur</string>
+    <string name="progressive_blur_desc">Fade content out behind the top bar.</string>
 </resources>
