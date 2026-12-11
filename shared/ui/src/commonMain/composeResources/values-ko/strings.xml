@@ -103,4 +103,6 @@
     <string name="all">모두</string>
     <string name="today">오늘</string>
     <string name="delete_habit_category">정말입니까? 이 습관의 모든 작업이 삭제됩니다</string>
+    <string name="progressive_blur">점진적 흐림</string>
+    <string name="progressive_blur_desc">상단 막대 뒤로 콘텐츠를 서서히 흐립니다.</string>
 </resources>
