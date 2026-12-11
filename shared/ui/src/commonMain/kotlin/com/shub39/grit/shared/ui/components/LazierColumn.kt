@@ -44,7 +44,8 @@ import com.shub39.grit.shared.ui.components.LazierDefaults.lazierEdgeBlur
  * @param contentPadding padding handed over by `Scaffold`.
  * @param extraPadding insets added on top of [contentPadding]. Defaults to
  *   [LazierDefaults.pagePadding], which reserves the window edges and the navigation bar.
- * @param blur which edges to fade the content out at with a progressive blur.
+ * @param blur which edges to fade the content out at with a progressive blur. The blur itself can
+ *   be turned off for the whole app from the Look and Feel settings.
  */
 @Composable
 fun LazierColumn(

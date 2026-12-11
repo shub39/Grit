@@ -47,4 +47,8 @@ interface ThemeDatastore {
     fun getFontPrefFlow(): Flow<Fonts>
 
     suspend fun setFontPref(font: Fonts)
+
+    fun getProgressiveBlurFlow(): Flow<Boolean>
+
+    suspend fun setProgressiveBlur(pref: Boolean)
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shub39.grit.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.progressiveBlurPossible
@@ -95,7 +96,10 @@ object LazierDefaults {
         )
     }
 
-    /** Applies the progressive edge blur requested by [blur], if the platform supports it. */
+    /**
+     * Applies the progressive edge blur requested by [blur], if the platform supports it and the
+     * user has not turned it off in the Look and Feel settings.
+     */
     @Composable
     fun Modifier.lazierEdgeBlur(blur: LazierBlur): Modifier {
         val spec = edgeBlurSpec(blur) ?: return this
@@ -105,18 +109,20 @@ object LazierDefaults {
 
     /**
      * Progressive blur that fades the scrolling content out at the requested edges. Returns null
-     * when no blur is requested or when the platform cannot render progressive blur.
+     * when no blur is requested, when the platform cannot render progressive blur, or when the user
+     * disabled it through [LocalProgressiveBlurEnabled].
      */
     @Composable
     fun edgeBlurSpec(edges: LazierBlur): BlurRadiusSpec? {
         if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
+        if (!LocalProgressiveBlurEnabled.current) return null
 
         val blurTop = edges == LazierBlur.Top || edges == LazierBlur.Top
 
         return when {
             blurTop ->
                 BlurRadiusSpec.verticalGradient(
-                    listOf(BlurStop(0f, EdgeBlur), BlurStop(0.15f, 0.dp), BlurStop(1f, 0.dp))
+                    listOf(BlurStop(0f, EdgeBlur), BlurStop(0.13f, 0.dp), BlurStop(1f, 0.dp))
                 )
 
             else -> null

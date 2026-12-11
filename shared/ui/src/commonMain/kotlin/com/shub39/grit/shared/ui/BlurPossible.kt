@@ -16,7 +16,17 @@
  */
 package com.shub39.grit.shared.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.shub39.grit.core.theme.defaultProgressiveBlurEnabled
+
 /** is Blur possible on this platform? */
 expect fun blurPossible(): Boolean
 
 expect fun progressiveBlurPossible(): Boolean
+
+/**
+ * Whether the progressive edge blur behind the app chrome is enabled. Provided by
+ * [com.shub39.grit.shared.ui.theme.GritTheme] from the user preference, so every page level scroll
+ * container picks it up without being told explicitly.
+ */
+val LocalProgressiveBlurEnabled = staticCompositionLocalOf { defaultProgressiveBlurEnabled() }

@@ -103,10 +103,10 @@ private fun RowScope.AddHabitButton(
         visible = fabVisible,
         enter =
             fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
         exit =
             fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
     ) {
         MediumFloatingActionButton(
             onClick = {
@@ -152,10 +152,10 @@ private fun RowScope.OverallAnalyticsButton(
         visible = state.habitsWithAnalytics.isNotEmpty() && fabVisible,
         enter =
             fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
         exit =
             fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
     ) {
         FloatingActionButton(
             onClick = onNavigateToOverallAnalytics,

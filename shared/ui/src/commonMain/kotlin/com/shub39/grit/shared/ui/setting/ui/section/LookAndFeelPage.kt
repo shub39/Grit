@@ -34,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,6 +66,7 @@ import com.shub39.grit.shared.ui.components.endItemShape
 import com.shub39.grit.shared.ui.components.leadingItemShape
 import com.shub39.grit.shared.ui.components.listItemColors
 import com.shub39.grit.shared.ui.components.middleItemShape
+import com.shub39.grit.shared.ui.progressiveBlurPossible
 import com.shub39.grit.shared.ui.setting.SettingsAction
 import com.shub39.grit.shared.ui.setting.SettingsState
 import com.shub39.grit.shared.ui.theme.GritTheme
@@ -131,6 +134,7 @@ fun LookAndFeelPage(
                                     contentDescription = null,
                                 )
                             },
+                            shapes = ListItemDefaults.shapes(shape = RectangleShape),
                             content = { Text(text = stringResource(Res.string.app_theme)) },
                             colors = listItemColors(),
                         )
@@ -156,6 +160,26 @@ fun LookAndFeelPage(
                                 },
                             )
                         }
+                    }
+
+                    // progressive blur toggle, only where the platform can draw it
+                    if (progressiveBlurPossible()) {
+                        ListItem(
+                            content = { Text(text = stringResource(Res.string.progressive_blur)) },
+                            supportingContent = {
+                                Text(text = stringResource(Res.string.progressive_blur_desc))
+                            },
+                            trailingContent = {
+                                ExpressiveSwitch(
+                                    checked = state.theme.isProgressiveBlurEnabled,
+                                    onCheckedChange = {
+                                        onAction(SettingsAction.ChangeProgressiveBlur(it))
+                                    },
+                                )
+                            },
+                            colors = listItemColors(),
+                            modifier = Modifier.clip(middleItemShape()),
+                        )
                     }
 
                     MaterialYouToggle(
