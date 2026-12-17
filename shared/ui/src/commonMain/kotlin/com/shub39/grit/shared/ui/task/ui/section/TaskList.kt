@@ -41,12 +41,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,6 +80,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +89,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -176,7 +181,40 @@ fun TaskList(
         var showTaskUpsertSheet: ShowTaskUpsertSheet? by retain { mutableStateOf(null) }
         var showSubTaskUpsertSheet: ShowSubTaskUpsertSheet? by retain { mutableStateOf(null) }
 
-        val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+        // Hoisted out of the two content views so the bar can be gated on real scrollability.
+        val lazyListState = rememberLazyListState()
+        val gridState = rememberLazyStaggeredGridState()
+        // Only one of the two containers is on screen for a given window size, and the idle one
+        // reports no scroll range, so this gates on whichever list is actually visible.
+        // `canScroll` keeps the bar inert on a list that is too short to move; the
+        // `ScrollableState`
+        // overload also picks the non-legacy behaviour, which does not apply the scroll delta to
+        // the bar twice.
+        val listCanScroll: () -> Boolean = {
+            lazyListState.canScrollForward ||
+                lazyListState.canScrollBackward ||
+                gridState.canScrollForward ||
+                gridState.canScrollBackward
+        }
+        val scrollBehavior =
+            TopAppBarDefaults.enterAlwaysScrollBehavior(
+                scrollableState = lazyListState,
+                canScroll = listCanScroll,
+            )
+        // `canScroll` turns the behaviour completely inert for a short list, so a bar that was
+        // already collapsed when the list shrank below the viewport would never expand again.
+        // Collected through snapshotFlow so the screen body does not read scroll state in
+        // composition.
+        LaunchedEffect(scrollBehavior) {
+            snapshotFlow { listCanScroll() }
+                .collect { canScrollNow ->
+                    if (!canScrollNow) scrollBehavior.state.heightOffset = 0f
+                }
+        }
+        // Switching category used to reset the scroll position implicitly, because each
+        // AnimatedContent target owned its own LazyListState. The state is shared now, so the
+        // reset has to be explicit.
+        LaunchedEffect(state.currentCategory) { lazyListState.scrollToItem(0) }
         val isFabVisible = state.currentCategory != null && !editState
 
         Scaffold(
@@ -254,6 +292,7 @@ fun TaskList(
             if (windowSizeClass.isWidthCompact()) {
                 CompactTasksView(
                     state = state,
+                    lazyListState = lazyListState,
                     isReorderMode = editState,
                     onAction = onAction,
                     onEditTask = { showTaskUpsertSheet = ShowTaskUpsertSheet.Edit(it) },
@@ -269,6 +308,7 @@ fun TaskList(
             } else {
                 ExpandedTasksView(
                     state = state,
+                    gridState = gridState,
                     onAction = onAction,
                     onEditTask = { showTaskUpsertSheet = ShowTaskUpsertSheet.Edit(it) },
                     onShowSubTasksSheet = {
@@ -525,6 +565,7 @@ private fun CategorySelector(
 @Composable
 private fun CompactTasksView(
     state: TaskState,
+    lazyListState: LazyListState,
     isReorderMode: Boolean,
     onAction: (TaskAction) -> Unit,
     onEditTask: (Task) -> Unit,
@@ -542,8 +583,6 @@ private fun CompactTasksView(
     ) { categoryId ->
         val category = state.tasks.keys.firstOrNull { it.id == categoryId }
         if (category != null) {
-            val lazyListState = rememberLazyListState()
-
             // The list is derived straight from state. Only the permutation produced by a drag is
             // held in state, so the previous implementation's `remember(state.tasks.values)` -
             // which allocated a values view and ran an O(n) structural equality check on every
@@ -742,6 +781,7 @@ private fun CompactTasksView(
 @Composable
 private fun ExpandedTasksView(
     state: TaskState,
+    gridState: LazyStaggeredGridState,
     onAction: (TaskAction) -> Unit,
     onEditTask: (Task) -> Unit,
     onShowSubTasksSheet: (ShowSubTaskUpsertSheet) -> Unit,
@@ -751,6 +791,7 @@ private fun ExpandedTasksView(
 
     LazierGrid(
         columns = StaggeredGridCells.Adaptive(minSize = 350.dp),
+        state = gridState,
         contentPadding = contentPadding,
         verticalItemSpacing = 8.dp,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

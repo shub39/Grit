@@ -59,6 +59,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -140,8 +142,6 @@ fun HabitsList(
     modifier: Modifier = Modifier,
 ) =
     PageFill(modifier = modifier.fillMaxSize()) {
-        val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-
         var showCategoryAddSheet by rememberSaveable { mutableStateOf(false) }
         var showCategoryEditor by rememberSaveable { mutableStateOf(false) }
 
@@ -152,6 +152,28 @@ fun HabitsList(
             }
 
         val lazyListState = rememberLazyListState()
+        // Two separate fixes over the default `enterAlwaysScrollBehavior()`:
+        //  * `canScroll` stops the bar reacting at all when the list is too short to move. The
+        //    behaviour consumes every upward delta in `onPreScroll`, so without this gate a short
+        //    list collapses the bar and leaves the content stranded under it.
+        //  * Passing the `ScrollableState` selects the non-legacy implementation. The legacy one
+        //    adds the scroll delta to `heightOffset` in both `onPreScroll` and `onPostScroll`, so
+        //    the bar collapses twice as fast as the content scrolls.
+        val scrollBehavior =
+            TopAppBarDefaults.enterAlwaysScrollBehavior(
+                scrollableState = lazyListState,
+                canScroll = { lazyListState.canScrollForward || lazyListState.canScrollBackward },
+            )
+        // `canScroll` turns the behaviour completely inert for a short list, so a bar that was
+        // already collapsed when the list shrank below the viewport would never expand again.
+        // Collected through snapshotFlow so the screen body does not read scroll state in
+        // composition.
+        LaunchedEffect(scrollBehavior) {
+            snapshotFlow { lazyListState.canScrollForward || lazyListState.canScrollBackward }
+                .collect { canScrollNow ->
+                    if (!canScrollNow) scrollBehavior.state.heightOffset = 0f
+                }
+        }
         // computedStateOf instead of derivedStateOf: the check is two field reads, so there is
         // nothing worth caching, only the result comparison that avoids needless recomposition.
         val fabVisible by remember {

@@ -51,7 +51,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -141,7 +143,21 @@ fun HabitCard(
         enabled = canCompleteToday,
         shape = shape,
         modifier =
-            modifier.clip(shape).drawBehind { drawRect(cardBackground.value) }.animateContentSize(),
+            modifier
+                .drawBehind {
+                    // The shape is filled directly instead of using `Modifier.clip`, so the card
+                    // does not gain an extra graphics layer in the scrolling list.
+                    drawPath(
+                        path =
+                            Path().apply {
+                                addOutline(
+                                    shape.createOutline(size, layoutDirection, this@drawBehind)
+                                )
+                            },
+                        color = cardBackground.value,
+                    )
+                }
+                .animateContentSize(),
     ) {
         ListItem(
             modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large),
