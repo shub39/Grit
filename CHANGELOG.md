@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.5.5
+- Performance Fixes
+- Updated  Translations
+
 ## 6.5.4
 - Added toggle to disable progressive blur. Disabled by default on A16 and below. Find it on Look and feel section
 

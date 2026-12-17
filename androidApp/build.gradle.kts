@@ -25,8 +25,8 @@ plugins {
 }
 
 val appName = "Grit"
-val appVersionCode = 6540
-val appVersionName = "6.5.4"
+val appVersionCode = 6550
+val appVersionName = "6.5.5"
 
 val gitHash = execute("git", "rev-parse", "HEAD").take(7)
 
@@ -50,24 +50,18 @@ android {
     buildTypes {
         release {
             resValue("string", "app_name", appName)
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         create("beta") {
             resValue("string", "app_name", "$appName Beta")
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta$gitHash"
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+
+            optimization { enable = true }
+            proguardFiles("proguard-rules.pro")
         }
 
         debug {
