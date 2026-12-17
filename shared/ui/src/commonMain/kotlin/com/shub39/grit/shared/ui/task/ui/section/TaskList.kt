@@ -47,8 +47,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FabPosition
@@ -79,6 +81,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -188,7 +191,10 @@ fun TaskList(
                     isExpanded = !windowSizeClass.isWidthCompact(),
                     bottomContent = {
                         CategorySelector(
-                            state = state,
+                            // Allocated once for the whole row instead of once per item and no
+                            // longer forces the row to depend on the whole TaskState.
+                            categories = state.tasks.keys.toList(),
+                            selectedCategory = state.currentCategory,
                             isReorderMode = editState,
                             onAction = onAction,
                             onAddCategoryClick = { showCategoryAddSheet = true },
@@ -451,7 +457,8 @@ private fun TaskListTopBar(
 
 @Composable
 private fun CategorySelector(
-    state: TaskState,
+    categories: List<Category>,
+    selectedCategory: Category?,
     isReorderMode: Boolean,
     onAction: (TaskAction) -> Unit,
     onAddCategoryClick: () -> Unit,
@@ -465,9 +472,9 @@ private fun CategorySelector(
         contentPadding = PaddingValues(vertical = 8.dp, horizontal = 16.dp),
     ) {
         if (!isExpanded) {
-            items(state.tasks.keys.toList(), key = { it.id }) { category ->
+            items(items = categories, key = { it.id }, contentType = { "category" }) { category ->
                 ToggleButton(
-                    checked = category == state.currentCategory,
+                    checked = category == selectedCategory,
                     onCheckedChange = {
                         onAction(TaskAction.ChangeCategory(category))
                         onReorderModeChange(false)
@@ -536,22 +543,32 @@ private fun CompactTasksView(
         val category = state.tasks.keys.firstOrNull { it.id == categoryId }
         if (category != null) {
             val lazyListState = rememberLazyListState()
-            var reorderableTasks by
-                remember(state.tasks.values) {
-                    mutableStateOf(
-                        (state.tasks[category] ?: emptyList()).run {
-                            if (state.reorderTasks) {
-                                filter { !it.task.status }
-                            } else this
-                        }
-                    )
+
+            // The list is derived straight from state. Only the permutation produced by a drag is
+            // held in state, so the previous implementation's `remember(state.tasks.values)` -
+            // which allocated a values view and ran an O(n) structural equality check on every
+            // recomposition - and the redundant `mutableStateOf` wrapper are both gone.
+            val visibleTasks =
+                state.tasks[category].orEmpty().let {
+                    if (state.reorderTasks) it.filter { task -> !task.task.status } else it
                 }
+            var dragOrder by remember(categoryId) { mutableStateOf<List<Long>?>(null) }
+            val reorderableTasks =
+                dragOrder?.let { order ->
+                    val byId = visibleTasks.associateBy { it.task.id }
+                    val ordered = order.mapNotNull { byId[it] }
+                    val orderedIds = ordered.mapTo(mutableSetOf()) { it.task.id }
+                    ordered + visibleTasks.filterNot { it.task.id in orderedIds }
+                } ?: visibleTasks
+
+            // The onMove lambda can outlive the composition that created it, so the seed list is
+            // read through `rememberUpdatedState` instead of being captured by value.
+            val currentVisibleTasks by rememberUpdatedState(visibleTasks)
             val reorderableListState =
                 rememberReorderableLazyListState(lazyListState) { from, to ->
-                    reorderableTasks =
-                        reorderableTasks.toMutableList().apply {
-                            add(to.index, removeAt(from.index))
-                        }
+                    val current = dragOrder ?: currentVisibleTasks.map { it.task.id }
+                    dragOrder =
+                        current.toMutableList().apply { add(to.index, removeAt(from.index)) }
                 }
             LazierColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -560,9 +577,11 @@ private fun CompactTasksView(
                 blur = LazierBlur.Top,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                itemsIndexed(items = reorderableTasks, key = { _, it -> it.task.id }) {
-                    index,
-                    taskWithSubTasks ->
+                itemsIndexed(
+                    items = reorderableTasks,
+                    key = { _, it -> it.task.id },
+                    contentType = { _, _ -> "task" },
+                ) { index, taskWithSubTasks ->
                     ReorderableItem(reorderableListState, key = taskWithSubTasks.task.id) {
                         val cardShape =
                             when {
@@ -650,7 +669,11 @@ private fun CompactTasksView(
                     }
                     itemsIndexed(
                         items = completedTasks,
-                        key = { _, it -> "completed_task_${it.task.id}" },
+                        // A Long key hashes cheaper than the String key used before. It stays
+                        // unique because the two sections are disjoint: `reorderableTasks` only
+                        // holds incomplete tasks while this one only holds completed ones.
+                        key = { _, it -> it.task.id },
+                        contentType = { _, _ -> "completed_task" },
                     ) { index, taskWithSubTasks ->
                         val cardShape =
                             when {
@@ -733,7 +756,8 @@ private fun ExpandedTasksView(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(tasksAndCategories, key = { it.first.id }) { (category, groups) ->
+        items(items = tasksAndCategories, key = { it.first.id }, contentType = { "category" }) {
+            (category, groups) ->
             val displayTasks = if (state.reorderTasks) groups.filter { !it.task.status } else groups
             var showReorderDialog by remember { mutableStateOf(false) }
 
@@ -747,38 +771,38 @@ private fun ExpandedTasksView(
                             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
                         ),
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(8.dp),
+                // A plain scrolling Column instead of a LazyColumn nested inside a lazy grid
+                // item: the category card holds a handful of tasks, so virtualising them again
+                // only added prefetch and subcomposition overhead, and `animateContentSize`
+                // relaid out the whole nested lazy list on every animation frame.
+                Column(
+                    modifier =
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = category.name,
-                                style = MaterialTheme.typography.headlineSmall,
-                                modifier = Modifier.padding(end = 8.dp).weight(1f),
-                            )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = category.name,
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(end = 8.dp).weight(1f),
+                        )
 
-                            FilledTonalIconToggleButton(
-                                checked = showReorderDialog,
-                                onCheckedChange = { showReorderDialog = it },
-                                enabled = displayTasks.size > 1,
-                            ) {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.reorder),
-                                    contentDescription = null,
-                                )
-                            }
+                        FilledTonalIconToggleButton(
+                            checked = showReorderDialog,
+                            onCheckedChange = { showReorderDialog = it },
+                            enabled = displayTasks.size > 1,
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.reorder),
+                                contentDescription = null,
+                            )
                         }
                     }
 
-                    itemsIndexed(items = displayTasks, key = { _, it -> it.task.id }) {
-                        index,
-                        taskWithSubTasks ->
+                    displayTasks.forEachIndexed { index, taskWithSubTasks ->
                         val cardShape =
                             when {
                                 displayTasks.size == 1 -> RoundedCornerShape(20.dp)
@@ -840,11 +864,9 @@ private fun ExpandedTasksView(
                         val completedTasks = groups.filter { it.task.status }
 
                         if (completedTasks.isNotEmpty()) {
-                            item { Spacer(modifier = Modifier.height(16.dp)) }
+                            Spacer(modifier = Modifier.height(16.dp))
                         }
-                        itemsIndexed(items = completedTasks, key = { _, it -> it.task.id }) {
-                            index,
-                            taskWithSubtasks ->
+                        completedTasks.forEachIndexed { index, taskWithSubtasks ->
                             val cardShape =
                                 when {
                                     completedTasks.size == 1 -> RoundedCornerShape(20.dp)
@@ -903,7 +925,7 @@ private fun ExpandedTasksView(
                         }
                     }
                     if (groups.isEmpty()) {
-                        item { Empty(modifier = Modifier.padding(32.dp)) }
+                        Empty(modifier = Modifier.padding(32.dp))
                     }
                 }
             }
@@ -970,9 +992,11 @@ private fun ExpandedTasksView(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                             contentPadding = PaddingValues(bottom = 16.dp),
                         ) {
-                            itemsIndexed(items = reorderableTasks, key = { _, it -> it.task.id }) {
-                                index,
-                                taskWithSubTasks ->
+                            itemsIndexed(
+                                items = reorderableTasks,
+                                key = { _, it -> it.task.id },
+                                contentType = { _, _ -> "reorder_task" },
+                            ) { index, taskWithSubTasks ->
                                 ReorderableItem(
                                     reorderableListState,
                                     key = taskWithSubTasks.task.id,

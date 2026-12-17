@@ -34,11 +34,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewWrapper
@@ -225,25 +225,28 @@ fun StartStats(
                             color = MaterialTheme.colorScheme.surfaceContainer,
                         )
             ) {
-                val fraction by
+                // Held as a State and read in the draw phase: the animated value never enters
+                // composition, so the streak row is not recomposed on every animation frame.
+                val fraction =
                     animateFloatAsState(
                         targetValue = (currentStreak.toFloat() / bestStreak).coerceIn(0f, 1f),
                         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
                     )
+                val progressColor = MaterialTheme.colorScheme.primaryContainer
 
                 Row(
                     modifier =
                         Modifier.fillMaxWidth()
-                            .background(
-                                shape = RoundedCornerShape(20.dp),
-                                brush =
-                                    Brush.horizontalGradient(
-                                        0f to MaterialTheme.colorScheme.primaryContainer,
-                                        fraction to MaterialTheme.colorScheme.primaryContainer,
-                                        fraction to Color.Transparent,
-                                        1f to Color.Transparent,
-                                    ),
-                            )
+                            .clip(RoundedCornerShape(20.dp))
+                            .drawBehind {
+                                // The gradient was a solid band up to `fraction` followed by a hard
+                                // stop, so a plain rect of the same width is pixel identical and
+                                // allocates no Brush per frame.
+                                drawRect(
+                                    color = progressColor,
+                                    size = Size(size.width * fraction.value, size.height),
+                                )
+                            }
                             .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

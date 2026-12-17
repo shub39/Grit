@@ -135,7 +135,11 @@ fun OverallAnalytics(
                                 }
                             }
 
-                            items(state.habitCategories, key = { it.id }) { category ->
+                            items(
+                                items = state.habitCategories,
+                                key = { it.id },
+                                contentType = { "category" },
+                            ) { category ->
                                 ToggleButton(
                                     checked = state.analyticsCategoryId == category.id,
                                     onCheckedChange = {

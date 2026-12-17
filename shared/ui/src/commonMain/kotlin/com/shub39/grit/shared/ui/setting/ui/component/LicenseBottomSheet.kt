@@ -375,7 +375,7 @@ fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Un
                     modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 )
             }
-            items(paragraphs) {
+            items(items = paragraphs, contentType = { "paragraph" }) {
                 Text(
                     it,
                     style = typography.bodyMedium,

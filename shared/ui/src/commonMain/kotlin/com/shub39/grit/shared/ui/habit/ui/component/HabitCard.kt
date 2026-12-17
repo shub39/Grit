@@ -49,6 +49,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -98,7 +100,9 @@ fun HabitCard(
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "cardBackground",
         )
-    val cardBackground by
+    // Held as a State and read in the draw phase below, so the card surface colour never enters
+    // composition and does not recompose the card on every animation frame.
+    val cardBackground =
         animateColorAsState(
             targetValue =
                 when (completed) {
@@ -123,7 +127,8 @@ fun HabitCard(
     Card(
         colors =
             CardDefaults.outlinedCardColors(
-                containerColor = cardBackground,
+                // The container is painted in the draw phase instead of being handed to the card.
+                containerColor = Color.Transparent,
                 contentColor = cardContent,
             ),
         onClick = {
@@ -135,13 +140,14 @@ fun HabitCard(
         },
         enabled = canCompleteToday,
         shape = shape,
-        modifier = modifier.animateContentSize(),
+        modifier =
+            modifier.clip(shape).drawBehind { drawRect(cardBackground.value) }.animateContentSize(),
     ) {
         ListItem(
             modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large),
             colors =
                 ListItemDefaults.colors(
-                    containerColor = cardBackground,
+                    containerColor = Color.Transparent,
                     headlineColor = cardContent,
                     supportingColor = cardContent,
                     trailingIconColor = cardContent,

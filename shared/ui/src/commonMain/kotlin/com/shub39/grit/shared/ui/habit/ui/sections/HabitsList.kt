@@ -344,7 +344,11 @@ private fun HabitsListContent(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             // habits
-            itemsIndexed(habits, key = { _, it -> it.habit.id }) { index, habitWithAnalytics ->
+            itemsIndexed(
+                items = habits,
+                key = { _, it -> it.habit.id },
+                contentType = { _, _ -> "habit" },
+            ) { index, habitWithAnalytics ->
                 ReorderableItem(reorderableListState, key = habitWithAnalytics.habit.id) {
                     val completed = state.completedHabitIds.contains(habitWithAnalytics.habit.id)
                     val shape =
@@ -478,7 +482,8 @@ private fun HabitCategorySelector(
             }
         }
 
-        items(state.habitCategories, key = { it.id }) { category ->
+        items(items = state.habitCategories, key = { it.id }, contentType = { "category" }) {
+            category ->
             ToggleButton(
                 checked = state.selectedFilter == HabitFilter.Category(category.id),
                 onCheckedChange = {
@@ -570,7 +575,11 @@ private fun HabitCategoryEditDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                itemsIndexed(categories, key = { _, it -> it.id }) { index, category ->
+                itemsIndexed(
+                    items = categories,
+                    key = { _, it -> it.id },
+                    contentType = { _, _ -> "category" },
+                ) { index, category ->
                     var showEditSheet by rememberSaveable { mutableStateOf(false) }
                     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 

@@ -89,7 +89,9 @@ fun Changelog(modifier: Modifier = Modifier, changelog: Changelog, onNavigateBac
 
                 item { Spacer(modifier = Modifier.height(8.dp)) }
 
-                itemsIndexed(versionEntry.changes) { index, change ->
+                itemsIndexed(items = versionEntry.changes, contentType = { _, _ -> "change" }) {
+                    index,
+                    change ->
                     val shape =
                         when {
                             versionEntry.changes.size == 1 -> detachedItemShape()
