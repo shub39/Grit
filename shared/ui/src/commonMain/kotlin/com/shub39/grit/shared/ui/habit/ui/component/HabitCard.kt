@@ -130,7 +130,7 @@ fun HabitCard(
             onInsertStatus(
                 habitWithAnalytics.habit,
                 today,
-                habitWithAnalytics.statuses.find { it.date == today }?.value ?: 0.0,
+                habitWithAnalytics.statusByDate[today]?.value ?: 0.0,
             )
         },
         enabled = canCompleteToday,
@@ -234,7 +234,7 @@ fun HabitCard(
                 contentPadding = PaddingValues(8.dp),
                 state = weekState,
                 dayContent = { weekDay ->
-                    val done = habitWithAnalytics.statuses.find { it.date == weekDay.date }
+                    val done = habitWithAnalytics.statusByDate[weekDay.date]
                     val validDay =
                         weekDay.date <= today &&
                             weekDay.date.dayOfWeek in habitWithAnalytics.habit.days
@@ -269,13 +269,13 @@ fun HabitCard(
                                 .then(
                                     if (done != null) {
                                         val donePrevious =
-                                            habitWithAnalytics.statuses.any {
-                                                it.date == weekDay.date.minusDays(1)
-                                            }
+                                            habitWithAnalytics.statusByDate.containsKey(
+                                                weekDay.date.minusDays(1)
+                                            )
                                         val doneAfter =
-                                            habitWithAnalytics.statuses.any {
-                                                it.date == weekDay.date.plusDays(1)
-                                            }
+                                            habitWithAnalytics.statusByDate.containsKey(
+                                                weekDay.date.plusDays(1)
+                                            )
                                         val shape =
                                             when {
                                                 donePrevious && doneAfter ->

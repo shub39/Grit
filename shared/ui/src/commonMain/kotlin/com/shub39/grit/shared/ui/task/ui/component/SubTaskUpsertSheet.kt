@@ -25,9 +25,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.DatePicker
@@ -173,108 +174,89 @@ fun SubTaskUpsertSheetContent(
                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = flexFontEmphasis()),
             )
 
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
+            // A plain scrollable Column: the sheet holds three fixed rows, so there is nothing for
+            // a
+            // lazy layout to recycle.
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                item {
-                    val keyboardController = LocalSoftwareKeyboardController.current
-                    val focusRequester = remember { FocusRequester() }
+                val keyboardController = LocalSoftwareKeyboardController.current
+                val focusRequester = remember { FocusRequester() }
 
-                    LaunchedEffect(Unit) {
-                        delay(400.milliseconds)
-                        focusRequester.requestFocus()
-                        keyboardController?.show()
-                    }
-
-                    OutlinedTextField(
-                        state = textFieldState,
-                        shape = MaterialTheme.shapes.medium,
-                        placeholder = { Text(text = stringResource(Res.string.add_task)) },
-                        keyboardOptions =
-                            KeyboardOptions.Default.copy(
-                                capitalization = KeyboardCapitalization.Sentences,
-                                imeAction = ImeAction.None,
-                            ),
-                        onKeyboardAction = { defaultAction ->
-                            textFieldState.edit { append("\n") }
-                            defaultAction()
-                        },
-                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                    )
+                LaunchedEffect(Unit) {
+                    delay(400.milliseconds)
+                    focusRequester.requestFocus()
+                    keyboardController?.show()
                 }
 
-                item {
-                    ListItem(
-                        modifier = Modifier.clip(detachedItemShape()),
-                        colors = listItemColors(),
-                        leadingContent = {
-                            Icon(
-                                imageVector = vectorResource(Res.drawable.alarm),
-                                contentDescription = null,
-                            )
-                        },
-                        content = { Text(text = stringResource(Res.string.add_reminder)) },
-                        supportingContent = {
-                            if (newSubTask.reminder != null) {
-                                Column {
+                OutlinedTextField(
+                    state = textFieldState,
+                    shape = MaterialTheme.shapes.medium,
+                    placeholder = { Text(text = stringResource(Res.string.add_task)) },
+                    keyboardOptions =
+                        KeyboardOptions.Default.copy(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            imeAction = ImeAction.None,
+                        ),
+                    onKeyboardAction = { defaultAction ->
+                        textFieldState.edit { append("\n") }
+                        defaultAction()
+                    },
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                )
+
+                ListItem(
+                    modifier = Modifier.clip(detachedItemShape()),
+                    colors = listItemColors(),
+                    leadingContent = {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.alarm),
+                            contentDescription = null,
+                        )
+                    },
+                    content = { Text(text = stringResource(Res.string.add_reminder)) },
+                    supportingContent = {
+                        if (newSubTask.reminder != null) {
+                            Column {
+                                Text(
+                                    text = newSubTask.reminder!!.toFormattedString(is24Hr = is24Hr)
+                                )
+                                if (!isValidDateTime) {
                                     Text(
-                                        text =
-                                            newSubTask.reminder!!.toFormattedString(is24Hr = is24Hr)
+                                        text = stringResource(Res.string.invalid_date_time),
+                                        color = MaterialTheme.colorScheme.error,
                                     )
-                                    if (!isValidDateTime) {
-                                        Text(
-                                            text = stringResource(Res.string.invalid_date_time),
-                                            color = MaterialTheme.colorScheme.error,
-                                        )
-                                    }
                                 }
                             }
-                        },
-                        trailingContent = {
-                            ExpressiveSwitch(
-                                checked = newSubTask.reminder != null,
-                                onCheckedChange = { checked ->
-                                    if (checked) {
-                                        if (notificationPermission) {
-                                            updateDateTimePickerVisibility(true)
-                                        } else {
-                                            onPermissionRequest()
-                                        }
-                                    } else {
-                                        newSubTask = newSubTask.copy(reminder = null)
-                                    }
-                                },
-                            )
-                        },
-                    )
-                }
-
-                item {
-                    Row(
-                        modifier = Modifier.padding(bottom = 32.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (isEditSheet) {
-                            OutlinedButton(
-                                onClick = {
-                                    onDelete()
-                                    onDismissRequest()
-                                },
-                                shapes =
-                                    ButtonShapes(
-                                        shape = MaterialTheme.shapes.extraLarge,
-                                        pressedShape = MaterialTheme.shapes.small,
-                                    ),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(stringResource(Res.string.delete))
-                            }
                         }
+                    },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = newSubTask.reminder != null,
+                            onCheckedChange = { checked ->
+                                if (checked) {
+                                    if (notificationPermission) {
+                                        updateDateTimePickerVisibility(true)
+                                    } else {
+                                        onPermissionRequest()
+                                    }
+                                } else {
+                                    newSubTask = newSubTask.copy(reminder = null)
+                                }
+                            },
+                        )
+                    },
+                )
 
-                        Button(
+                Row(
+                    modifier = Modifier.padding(bottom = 32.dp).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (isEditSheet) {
+                        OutlinedButton(
                             onClick = {
-                                onUpsert(newSubTask.copy(title = textFieldState.text.toString()))
+                                onDelete()
                                 onDismissRequest()
                             },
                             shapes =
@@ -283,17 +265,32 @@ fun SubTaskUpsertSheetContent(
                                     pressedShape = MaterialTheme.shapes.small,
                                 ),
                             modifier = Modifier.weight(1f),
-                            enabled =
-                                textFieldState.text.isNotBlank() &&
-                                    textFieldState.text.length <= 100 &&
-                                    isValidDateTime,
                         ) {
-                            Text(
-                                stringResource(
-                                    if (isEditSheet) Res.string.save else Res.string.add_subtasks
-                                )
-                            )
+                            Text(stringResource(Res.string.delete))
                         }
+                    }
+
+                    Button(
+                        onClick = {
+                            onUpsert(newSubTask.copy(title = textFieldState.text.toString()))
+                            onDismissRequest()
+                        },
+                        shapes =
+                            ButtonShapes(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                pressedShape = MaterialTheme.shapes.small,
+                            ),
+                        modifier = Modifier.weight(1f),
+                        enabled =
+                            textFieldState.text.isNotBlank() &&
+                                textFieldState.text.length <= 100 &&
+                                isValidDateTime,
+                    ) {
+                        Text(
+                            stringResource(
+                                if (isEditSheet) Res.string.save else Res.string.add_subtasks
+                            )
+                        )
                     }
                 }
             }

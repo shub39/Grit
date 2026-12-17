@@ -59,7 +59,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -152,8 +152,10 @@ fun HabitsList(
             }
 
         val lazyListState = rememberLazyListState()
+        // computedStateOf instead of derivedStateOf: the check is two field reads, so there is
+        // nothing worth caching, only the result comparison that avoids needless recomposition.
         val fabVisible by remember {
-            derivedStateOf {
+            computedStateOf {
                 lazyListState.firstVisibleItemIndex == 0 &&
                     lazyListState.firstVisibleItemScrollOffset == 0
             }
@@ -227,7 +229,10 @@ fun HabitsList(
             relevantIds =
                 remember(state.habitsWithAnalytics) {
                     val today = LocalDate.now().dayOfWeek
-                    state.habitsWithAnalytics.filter { today in it.habit.days }.map { it.habit.id }
+                    state.habitsWithAnalytics
+                        .filter { today in it.habit.days }
+                        .map { it.habit.id }
+                        .toSet()
                 },
             isLoaded = state.habitsWithAnalytics.isNotEmpty(),
             modifier = Modifier.fillMaxSize(),

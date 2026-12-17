@@ -20,15 +20,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.DatePicker
@@ -166,137 +166,129 @@ fun TaskUpsertSheetContent(
             )
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large),
+        // A plain scrollable Column: the sheet holds four fixed rows, so there is nothing for a
+        // lazy
+        // layout to recycle.
+        Column(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
         ) {
-            item {
-                ListSelect(
-                    title = null,
-                    options = categories.map { it.id },
-                    selected = newTask.categoryId,
-                    onSelectedChange = { newTask = newTask.copy(categoryId = it) },
-                    labelProvider = { id ->
-                        Text(text = categories.find { it.id == id }?.name ?: "")
-                    },
-                )
+            ListSelect(
+                title = null,
+                options = categories.map { it.id },
+                selected = newTask.categoryId,
+                onSelectedChange = { newTask = newTask.copy(categoryId = it) },
+                labelProvider = { id -> Text(text = categories.find { it.id == id }?.name ?: "") },
+            )
+
+            val keyboardController = LocalSoftwareKeyboardController.current
+            val focusRequester = remember { FocusRequester() }
+
+            LaunchedEffect(Unit) {
+                delay(400.milliseconds)
+                focusRequester.requestFocus()
+                keyboardController?.show()
             }
 
-            item {
-                val keyboardController = LocalSoftwareKeyboardController.current
-                val focusRequester = remember { FocusRequester() }
+            OutlinedTextField(
+                state = textFieldState,
+                shape = MaterialTheme.shapes.medium,
+                placeholder = { Text(text = stringResource(Res.string.add_task)) },
+                keyboardOptions =
+                    KeyboardOptions.Default.copy(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.None,
+                    ),
+                onKeyboardAction = { defaultAction ->
+                    textFieldState.edit { append("\n") }
+                    defaultAction()
+                },
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+            )
 
-                LaunchedEffect(Unit) {
-                    delay(400.milliseconds)
-                    focusRequester.requestFocus()
-                    keyboardController?.show()
-                }
-
-                OutlinedTextField(
-                    state = textFieldState,
-                    shape = MaterialTheme.shapes.medium,
-                    placeholder = { Text(text = stringResource(Res.string.add_task)) },
-                    keyboardOptions =
-                        KeyboardOptions.Default.copy(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.None,
-                        ),
-                    onKeyboardAction = { defaultAction ->
-                        textFieldState.edit { append("\n") }
-                        defaultAction()
-                    },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                )
-            }
-
-            item {
-                ListItem(
-                    modifier = Modifier.clip(detachedItemShape()),
-                    colors = listItemColors(),
-                    leadingContent = {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.alarm),
-                            contentDescription = null,
-                        )
-                    },
-                    content = { Text(text = stringResource(Res.string.add_reminder)) },
-                    supportingContent = {
-                        if (newTask.reminder != null) {
-                            Column {
-                                Text(text = newTask.reminder!!.toFormattedString(is24Hr = is24Hr))
-                                if (!isValidDateTime) {
-                                    Text(
-                                        text = stringResource(Res.string.invalid_date_time),
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
+            ListItem(
+                modifier = Modifier.clip(detachedItemShape()),
+                colors = listItemColors(),
+                leadingContent = {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.alarm),
+                        contentDescription = null,
+                    )
+                },
+                content = { Text(text = stringResource(Res.string.add_reminder)) },
+                supportingContent = {
+                    if (newTask.reminder != null) {
+                        Column {
+                            Text(text = newTask.reminder!!.toFormattedString(is24Hr = is24Hr))
+                            if (!isValidDateTime) {
+                                Text(
+                                    text = stringResource(Res.string.invalid_date_time),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
                             }
                         }
-                    },
-                    trailingContent = {
-                        ExpressiveSwitch(
-                            checked = newTask.reminder != null,
-                            onCheckedChange = { checked ->
-                                if (checked) {
-                                    if (notificationPermission) {
-                                        updateDateTimePickerVisibility(true)
-                                    } else {
-                                        onPermissionRequest()
-                                    }
-                                } else {
-                                    newTask = newTask.copy(reminder = null)
-                                }
-                            },
-                        )
-                    },
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.padding(bottom = 32.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (isEditSheet) {
-                        OutlinedButton(
-                            onClick = onDelete,
-                            shapes =
-                                ButtonShapes(
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                    pressedShape = MaterialTheme.shapes.small,
-                                ),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(Res.string.delete))
-                        }
                     }
-
-                    Button(
-                        onClick = {
-                            onUpsert(newTask.copy(title = textFieldState.text.toString()))
-                            onDismissRequest()
+                },
+                trailingContent = {
+                    ExpressiveSwitch(
+                        checked = newTask.reminder != null,
+                        onCheckedChange = { checked ->
+                            if (checked) {
+                                if (notificationPermission) {
+                                    updateDateTimePickerVisibility(true)
+                                } else {
+                                    onPermissionRequest()
+                                }
+                            } else {
+                                newTask = newTask.copy(reminder = null)
+                            }
                         },
+                    )
+                },
+            )
+
+            Row(
+                modifier = Modifier.padding(bottom = 32.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (isEditSheet) {
+                    OutlinedButton(
+                        onClick = onDelete,
                         shapes =
                             ButtonShapes(
                                 shape = MaterialTheme.shapes.extraLarge,
                                 pressedShape = MaterialTheme.shapes.small,
                             ),
                         modifier = Modifier.weight(1f),
-                        enabled =
-                            textFieldState.text.isNotBlank() &&
-                                textFieldState.text.length <= 100 &&
-                                isValidDateTime &&
-                                (newTask.reminder != task.reminder ||
-                                    textFieldState.text.toString() != task.title ||
-                                    newTask.categoryId != task.categoryId),
                     ) {
-                        Text(
-                            stringResource(
-                                if (isEditSheet) Res.string.save else Res.string.add_task
-                            )
-                        )
+                        Text(stringResource(Res.string.delete))
                     }
+                }
+
+                Button(
+                    onClick = {
+                        onUpsert(newTask.copy(title = textFieldState.text.toString()))
+                        onDismissRequest()
+                    },
+                    shapes =
+                        ButtonShapes(
+                            shape = MaterialTheme.shapes.extraLarge,
+                            pressedShape = MaterialTheme.shapes.small,
+                        ),
+                    modifier = Modifier.weight(1f),
+                    enabled =
+                        textFieldState.text.isNotBlank() &&
+                            textFieldState.text.length <= 100 &&
+                            isValidDateTime &&
+                            (newTask.reminder != task.reminder ||
+                                textFieldState.text.toString() != task.title ||
+                                newTask.categoryId != task.categoryId),
+                ) {
+                    Text(stringResource(if (isEditSheet) Res.string.save else Res.string.add_task))
                 }
             }
         }

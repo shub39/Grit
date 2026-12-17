@@ -17,7 +17,8 @@
 package com.shub39.grit.shared.ui.habit.ui.sections
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,11 +35,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -53,13 +56,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.kizitonwose.calendar.compose.VerticalCalendar
 import com.kizitonwose.calendar.compose.VerticalYearCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
@@ -88,6 +96,7 @@ import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import com.shub39.grit.shared.ui.toStringRes
 import grit.shared.ui.generated.resources.*
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -107,14 +116,32 @@ fun CalendarHeatMap(
         var calendarType by rememberSaveable { mutableStateOf(CalendarType.MONTH) }
         val windowSizeClass = LocalWindowSizeClass.current
         val today = LocalDate.now()
-        val totalHabits = state.habitsWithAnalytics.filterByCategory(state.analyticsCategoryId).size
+        val totalHabits =
+            remember(state.habitsWithAnalytics, state.analyticsCategoryId) {
+                state.habitsWithAnalytics.filterByCategory(state.analyticsCategoryId).size
+            }
         var selectedDay: LocalDate? by
             rememberSaveable(stateSaver = LocalDateSaver) { mutableStateOf(null) }
 
-        LaunchedEffect(selectedDay) { onChangeSelectedDay(selectedDay) }
+        // One animator for the expanded day cell. Animating the corner radius inside every cell
+        // means
+        // one animator, and one recomposing scope, per day of the year.
+        val expansion = remember { Animatable(0f) }
+        val expansionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+
+        LaunchedEffect(selectedDay) {
+            if (selectedDay == null) return@LaunchedEffect
+            expansion.snapTo(0f)
+            expansion.animateTo(1f, expansionSpec)
+        }
+
+        fun selectDay(day: LocalDate?) {
+            selectedDay = day
+            onChangeSelectedDay(day)
+        }
 
         if (state.overallAnalytics.completedHabits != null) {
-            GritBottomSheet(onDismissRequest = { selectedDay = null }, padding = 16.dp) {
+            GritBottomSheet(onDismissRequest = { selectDay(null) }, padding = 16.dp) {
                 state.overallAnalytics.completedHabits?.let { (date, habits) ->
                     Text(
                         text = date.toFormattedString(),
@@ -234,7 +261,8 @@ fun CalendarHeatMap(
                                 state = state,
                                 totalHabits = totalHabits,
                                 selectedDay = selectedDay,
-                                onChangeSelectedDay = { selectedDay = it },
+                                expansion = expansion,
+                                onChangeSelectedDay = { selectDay(it) },
                                 contentPadding = padding,
                             )
                         }
@@ -245,7 +273,8 @@ fun CalendarHeatMap(
                                 today = today,
                                 totalHabits = totalHabits,
                                 selectedDay = selectedDay,
-                                onChangeSelectedDay = { selectedDay = it },
+                                expansion = expansion,
+                                onChangeSelectedDay = { selectDay(it) },
                                 contentPadding = padding,
                             )
                         }
@@ -262,6 +291,7 @@ private fun YearlyMap(
     state: HabitState,
     totalHabits: Int,
     selectedDay: LocalDate?,
+    expansion: Animatable<Float, AnimationVector1D>,
     onChangeSelectedDay: (LocalDate) -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -311,27 +341,16 @@ private fun YearlyMap(
                 return@VerticalYearCalendar
             val count = state.overallAnalytics.heatMapData[day.date]
 
-            val corners by
-                animateDpAsState(targetValue = if (selectedDay == day.date) 1000.dp else 2.dp)
-
             Box(
                 modifier =
                     Modifier.padding(1.dp)
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .background(
-                            shape = RoundedCornerShape(corners),
-                            color =
-                                when (count) {
-                                    0 -> colorScheme.surfaceContainerHighest
-
-                                    null -> colorScheme.surfaceContainerLowest
-
-                                    else ->
-                                        colorScheme.primary.copy(
-                                            alpha = (count.toFloat() / totalHabits).coerceIn(0f, 1f)
-                                        )
-                                },
+                        .heatMapCell(
+                            isSelected = selectedDay == day.date,
+                            expansion = expansion,
+                            collapsedRadius = 2.dp,
+                            backgroundColor = colorScheme.heatMapColor(count, totalHabits),
                         )
                         .clip(MaterialTheme.shapes.medium)
                         .clickable(enabled = count != null) { onChangeSelectedDay(day.date) }
@@ -347,6 +366,7 @@ private fun MonthlyMap(
     today: LocalDate,
     totalHabits: Int,
     selectedDay: LocalDate?,
+    expansion: Animatable<Float, AnimationVector1D>,
     onChangeSelectedDay: (LocalDate) -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -371,30 +391,20 @@ private fun MonthlyMap(
         dayContent = { day ->
             if (day.date > today || day.position != DayPosition.MonthDate) return@VerticalCalendar
             val count = state.overallAnalytics.heatMapData[day.date]
-
-            val corners by
-                animateDpAsState(targetValue = if (selectedDay == day.date) 1000.dp else 8.dp)
+            val isSelected = selectedDay == day.date
 
             Box(
                 modifier =
                     Modifier.fillMaxWidth()
                         .aspectRatio(1f)
                         .padding(1.dp)
-                        .background(
-                            shape = RoundedCornerShape(corners),
-                            color =
-                                when (count) {
-                                    0 -> colorScheme.surfaceContainerHighest
-
-                                    null -> colorScheme.surfaceContainerLowest
-
-                                    else ->
-                                        colorScheme.primary.copy(
-                                            alpha = (count.toFloat() / totalHabits).coerceIn(0f, 1f)
-                                        )
-                                },
+                        .heatMapCell(
+                            isSelected = isSelected,
+                            expansion = expansion,
+                            collapsedRadius = 8.dp,
+                            backgroundColor = colorScheme.heatMapColor(count, totalHabits),
                         )
-                        .clip(RoundedCornerShape(corners))
+                        .clip(if (isSelected) CircleShape else RoundedCornerShape(8.dp))
                         .clickable(enabled = count != null) { onChangeSelectedDay(day.date) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -421,4 +431,31 @@ private fun MonthlyMap(
             }
         },
     )
+}
+
+/** Fill of a heat map cell for `count` completed habits out of [totalHabits]. */
+private fun ColorScheme.heatMapColor(count: Int?, totalHabits: Int): Color =
+    when (count) {
+        0 -> surfaceContainerHighest
+        null -> surfaceContainerLowest
+        else -> primary.copy(alpha = (count.toFloat() / totalHabits).coerceIn(0f, 1f))
+    }
+
+/**
+ * Draws the background of a heat map cell, rounding its corners into a circle while it is the
+ * selected one.
+ *
+ * [expansion] is read in the draw phase, so growing the selected cell redraws it instead of
+ * recomposing the calendar.
+ */
+private fun Modifier.heatMapCell(
+    isSelected: Boolean,
+    expansion: Animatable<Float, AnimationVector1D>,
+    collapsedRadius: Dp,
+    backgroundColor: Color,
+): Modifier = drawBehind {
+    val progress = if (isSelected) expansion.value else 0f
+    val radius = lerp(collapsedRadius.toPx(), min(size.width, size.height) / 2f, progress)
+
+    drawRoundRect(color = backgroundColor, cornerRadius = CornerRadius(radius))
 }

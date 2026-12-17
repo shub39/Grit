@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -72,6 +73,8 @@ fun CalendarMap(
 ) {
     val today = LocalDate.now()
     val scope = rememberCoroutineScope()
+    // Indexed once per status change instead of scanned for every cell of the month.
+    val statusByDate = remember(statuses) { statuses.associateBy { it.date } }
 
     val edgeWeeks =
         listOf(calendarState.firstDayOfWeek, daysStartingFrom(calendarState.firstDayOfWeek).last())
@@ -126,13 +129,12 @@ fun CalendarMap(
                     day = day,
                     isMeasurable = isMeasurable,
                     targetValue = targetValue,
-                    doneDates = statuses,
+                    statusByDate = statusByDate,
                     today = today,
                     habitDays = days,
                     edgeWeeks = edgeWeeks,
                     onDateClick = { _, _ ->
-                        val status = statuses.find { it.date == day.date }?.value ?: 0.0
-                        onDateClick(day.date, status)
+                        onDateClick(day.date, statusByDate[day.date]?.value ?: 0.0)
                     },
                 )
             },

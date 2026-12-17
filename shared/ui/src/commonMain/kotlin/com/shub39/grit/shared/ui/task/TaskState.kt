@@ -16,14 +16,15 @@
  */
 package com.shub39.grit.shared.ui.task
 
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.Stable
 import com.shub39.grit.core.tasks.Category
 import com.shub39.grit.core.tasks.Task
 import com.shub39.grit.core.tasks.TaskWithSubTasks
 
-@Stable
-@Immutable
+/**
+ * Deliberately left without `@Immutable`: it holds the task map and the completed task list, so
+ * marking it stable would make Compose compare those collections element by element on every pass
+ * over the task screens. Unstable parameters are compared with `===` instead, which is O(1).
+ */
 data class TaskState(
     val tasks: Map<Category, List<TaskWithSubTasks>> = emptyMap(),
     val currentCategory: Category? = null,

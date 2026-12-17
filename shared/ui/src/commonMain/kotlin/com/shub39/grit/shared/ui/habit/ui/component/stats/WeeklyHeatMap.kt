@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,6 +87,8 @@ fun WeeklyHeatMap(
 ) {
     val today = LocalDate.now()
     val scope = rememberCoroutineScope()
+    // Indexed once per status change instead of scanned for every cell of the heat map.
+    val statusByDate = remember(statuses) { statuses.associateBy { it.date } }
 
     val edgeWeeks =
         listOf(heatMapState.firstDayOfWeek, daysStartingFrom(heatMapState.firstDayOfWeek).last())
@@ -161,11 +164,11 @@ fun WeeklyHeatMap(
                     dayContent = { day, _ ->
                         if (day.date > today) return@HeatMapCalendar
 
-                        val done = statuses.find { it.date == day.date }
+                        val done = statusByDate[day.date]
                         val validDay = day.date.dayOfWeek in days
 
-                        val donePrevious = statuses.any { it.date == day.date.minusDays(1) }
-                        val doneAfter = statuses.any { it.date == day.date.plusDays(1) }
+                        val donePrevious = statusByDate.containsKey(day.date.minusDays(1))
+                        val doneAfter = statusByDate.containsKey(day.date.plusDays(1))
                         val streakPosition: StreakPosition =
                             when {
                                 donePrevious && doneAfter -> MIDDLE

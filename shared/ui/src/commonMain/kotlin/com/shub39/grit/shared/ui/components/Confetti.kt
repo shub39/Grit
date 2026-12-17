@@ -111,14 +111,15 @@ fun Confetti(state: ConfettiState, modifier: Modifier = Modifier) {
  *
  * @param completedIds ids of the items that are currently completed.
  * @param relevantIds ids that have to be completed for the celebration, for example the habits that
- *   are due today.
+ *   are due today. Both are sets so the callers can hand over their own collections without making
+ *   a defensive copy on every recomposition.
  * @param isLoaded false while the real data is still loading, keeps the first emission as the
  *   baseline instead of firing a burst for it.
  */
 @Composable
 fun CompletionConfetti(
-    completedIds: List<Long>,
-    relevantIds: List<Long>,
+    completedIds: Set<Long>,
+    relevantIds: Set<Long>,
     isLoaded: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -128,18 +129,15 @@ fun CompletionConfetti(
     LaunchedEffect(completedIds, relevantIds, isLoaded) {
         if (!isLoaded) return@LaunchedEffect
 
-        val completed = completedIds.toSet()
         val previous = previousCompletedIds
-        previousCompletedIds = completed
+        previousCompletedIds = completedIds
 
         // first loaded emission is the baseline, and the delta has to be positive
         if (previous == null) return@LaunchedEffect
-        if ((completed - previous).isEmpty()) return@LaunchedEffect
-
-        val relevant = relevantIds.toSet()
+        if ((completedIds - previous).isEmpty()) return@LaunchedEffect
 
         confetti.show(
-            if (relevant.isNotEmpty() && relevant.all { it in completed }) {
+            if (relevantIds.isNotEmpty() && relevantIds.all { it in completedIds }) {
                 ConfettiPreset.Celebration
             } else {
                 ConfettiPreset.Burst

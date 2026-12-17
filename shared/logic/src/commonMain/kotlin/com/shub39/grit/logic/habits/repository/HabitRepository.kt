@@ -159,7 +159,7 @@ class HabitRepository(
             .flowOn(Dispatchers.Default)
     }
 
-    override fun getCompletedHabitIds(): Flow<List<Long>> {
+    override fun getCompletedHabitIds(): Flow<Set<Long>> {
         return habits
             .combine(habitStatuses) { habitsFlow, statusFlow ->
                 habitsFlow
@@ -171,6 +171,7 @@ class HabitRepository(
                         habit.isCompletedToday(statusForToday)
                     }
                     .map { it.id }
+                    .toSet()
             }
             .flowOn(Dispatchers.Default)
     }

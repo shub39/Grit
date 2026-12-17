@@ -80,7 +80,7 @@ fun YearlyCalendarDayContent(
     day: CalendarDay,
     isMeasurable: Boolean,
     targetValue: Double,
-    doneDates: List<HabitStatus>,
+    statusByDate: Map<LocalDate, HabitStatus>,
     today: LocalDate,
     habitDays: Set<DayOfWeek>,
     edgeWeeks: List<DayOfWeek>,
@@ -91,11 +91,11 @@ fun YearlyCalendarDayContent(
 ) {
     if (day.position != DayPosition.MonthDate) return
 
-    val done = doneDates.find { day.date == it.date }
+    val done = statusByDate[day.date]
     val validDate = day.date <= today && day.date.dayOfWeek in habitDays
 
-    val donePrevious = doneDates.any { it.date == day.date.minusDays(1) }
-    val doneAfter = doneDates.any { it.date == day.date.plusDays(1) }
+    val donePrevious = statusByDate.containsKey(day.date.minusDays(1))
+    val doneAfter = statusByDate.containsKey(day.date.plusDays(1))
     val streakPosition: StreakPosition =
         when {
             donePrevious && doneAfter -> MIDDLE
@@ -165,7 +165,7 @@ fun MonthlyCalendarDayContent(
     day: CalendarDay,
     isMeasurable: Boolean,
     targetValue: Double,
-    doneDates: List<HabitStatus>,
+    statusByDate: Map<LocalDate, HabitStatus>,
     today: LocalDate,
     habitDays: Set<DayOfWeek>,
     edgeWeeks: List<DayOfWeek>,
@@ -176,11 +176,11 @@ fun MonthlyCalendarDayContent(
 ) {
     if (day.position != DayPosition.MonthDate) return
 
-    val done = doneDates.find { day.date == it.date }
+    val done = statusByDate[day.date]
     val validDate = day.date <= today && day.date.dayOfWeek in habitDays
 
-    val donePrevious = doneDates.any { it.date == day.date.minusDays(1) }
-    val doneAfter = doneDates.any { it.date == day.date.plusDays(1) }
+    val donePrevious = statusByDate.containsKey(day.date.minusDays(1))
+    val doneAfter = statusByDate.containsKey(day.date.plusDays(1))
     val streakPosition: StreakPosition =
         when {
             donePrevious && doneAfter -> MIDDLE

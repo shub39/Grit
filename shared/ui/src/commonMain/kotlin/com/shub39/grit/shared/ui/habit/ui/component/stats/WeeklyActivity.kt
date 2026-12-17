@@ -17,8 +17,6 @@
 package com.shub39.grit.shared.ui.habit.ui.component.stats
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,6 +70,9 @@ import kotlin.random.Random
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Height the bars are scaled against, the tallest one reaches it. */
+private val BarMaxHeight = 200.dp
+
 @Composable
 fun WeeklyActivity(
     lineChartData: List<Double>,
@@ -86,7 +88,9 @@ fun WeeklyActivity(
                 .takeIf { it.any { value -> value != 0.0 } }
                 ?.maxOrNull()
         }
-    val animatedMax by
+    // Kept as a State and read in the layout phase of the bars, so growing the chart does not
+    // recompose the 52 bars on every frame.
+    val animatedMax =
         animateFloatAsState(targetValue = max?.toFloat() ?: 1f, label = "WeeklyActivityMax")
 
     AnalyticsCard(
@@ -170,62 +174,66 @@ fun WeeklyActivity(
                         remember(lineChartData) {
                             lineChartData.takeLast(WeeklyTimePeriod.YEARS_1.toWeeks())
                         }
+                    val visibleWeeks = selectedTimePeriod.toWeeks()
                     allData.forEachIndexed { index, data ->
-                        val isVisible = index >= allData.size - selectedTimePeriod.toWeeks()
+                        if (index < allData.size - visibleWeeks) return@forEachIndexed
 
-                        val weight by
-                            animateFloatAsState(
-                                targetValue = if (isVisible) 1f else 0f,
-                                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                            )
-                        val height by
-                            animateDpAsState(
-                                targetValue = ((data.toFloat() / animatedMax) * 200).dp,
-                                animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
-                            )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier =
+                                Modifier.weight(1f)
+                                    .layout { measurable, constraints ->
+                                        val maxValue = animatedMax.value
+                                        val fraction =
+                                            if (maxValue <= 0f) 0f
+                                            else (data.toFloat() / maxValue).coerceIn(0f, 1f)
+                                        val height =
+                                            (BarMaxHeight * fraction)
+                                                .roundToPx()
+                                                .coerceIn(0, constraints.maxHeight)
+                                        val placeable =
+                                            measurable.measure(
+                                                constraints.copy(
+                                                    minHeight = height,
+                                                    maxHeight = height,
+                                                )
+                                            )
 
-                        if (weight > 0f) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier =
-                                    Modifier.weight(weight)
-                                        .height(height)
-                                        .background(
-                                            color =
-                                                if (data == max) MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.secondary,
-                                            shape = CircleShape,
-                                        )
-                                        .animateContentSize(
-                                            MaterialTheme.motionScheme.slowSpatialSpec()
-                                        ),
-                            ) {
-                                AnimatedVisibility(
-                                    visible =
-                                        data == max &&
-                                            selectedTimePeriod == WeeklyTimePeriod.MONTHS_2,
-                                    enter = fadeIn(),
-                                    exit = fadeOut(),
-                                ) {
-                                    Box(
-                                        modifier =
-                                            Modifier.fillMaxWidth()
-                                                .aspectRatio(1f)
-                                                .padding(4.dp)
-                                                .background(
-                                                    color = MaterialTheme.colorScheme.onPrimary,
-                                                    shape = MaterialShapes.SoftBurst.toShape(),
-                                                ),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(
-                                            painter = painterResource(Res.drawable.check),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(20.dp),
-                                        )
+                                        layout(placeable.width, placeable.height) {
+                                            placeable.placeRelative(0, 0)
+                                        }
                                     }
+                                    .background(
+                                        color =
+                                            if (data == max) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.secondary,
+                                        shape = CircleShape,
+                                    ),
+                        ) {
+                            AnimatedVisibility(
+                                visible =
+                                    data == max && selectedTimePeriod == WeeklyTimePeriod.MONTHS_2,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                            ) {
+                                Box(
+                                    modifier =
+                                        Modifier.fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .padding(4.dp)
+                                            .background(
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                shape = MaterialShapes.SoftBurst.toShape(),
+                                            ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.check),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
                                 }
                             }
                         }

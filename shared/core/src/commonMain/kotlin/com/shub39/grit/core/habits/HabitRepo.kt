@@ -32,7 +32,7 @@ interface HabitRepo {
 
     fun getHabitsWithAnalytics(): Flow<List<HabitWithAnalytics>>
 
-    fun getCompletedHabitIds(): Flow<List<Long>>
+    fun getCompletedHabitIds(): Flow<Set<Long>>
 
     /** Aggregated analytics across all habits, or scoped to [categoryId] when non-null. */
     fun getOverallAnalytics(categoryId: Long? = null): Flow<OverallAnalytics>

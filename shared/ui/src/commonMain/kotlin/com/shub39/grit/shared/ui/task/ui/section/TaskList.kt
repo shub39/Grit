@@ -75,7 +75,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -161,7 +161,10 @@ fun TaskList(
         var editState by rememberSaveable { mutableStateOf(false) }
         var showSubTasksFeaturePreview by rememberSaveable { mutableStateOf(false) }
 
-        LaunchedEffect(windowSizeClass.isWidthCompact()) {
+        // SideEffect rather than LaunchedEffect: this is a synchronous state reset that only needs
+        // to
+        // run after composition, not a coroutine. Writing the same value again is a no-op.
+        SideEffect {
             if (!windowSizeClass.isWidthCompact()) {
                 editState = false
             }
@@ -365,10 +368,12 @@ fun TaskList(
         }
 
         CompletionConfetti(
-            completedIds = state.completedTasks.map { it.id },
+            // Remembered so the list is not reallocated and re-compared on every recomposition.
+            completedIds =
+                remember(state.completedTasks) { state.completedTasks.map { it.id }.toSet() },
             relevantIds =
                 remember(state.tasks, state.currentCategory) {
-                    state.tasks[state.currentCategory].orEmpty().map { it.task.id }
+                    state.tasks[state.currentCategory].orEmpty().map { it.task.id }.toSet()
                 },
             isLoaded = state.tasks.isNotEmpty(),
             modifier = Modifier.fillMaxSize(),
