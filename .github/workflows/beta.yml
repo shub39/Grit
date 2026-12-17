@@ -10,14 +10,18 @@ jobs:
   build:
     if:  github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[beta]')
     runs-on: ubuntu-latest
-    env:
-      VERSION: $( echo ${{ github.event.head_commit.id }} | cut -c1-7 )
-      COMMIT: $( sed -E "s/(.*) <.*@.*>/\\1/g;t" <<< "${{ github.event.head_commit.message }}" | jq -Rsa . | tail -c +2 | head -c -2 )
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Extract Version and Commit
+        run: |
+          echo "VERSION=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "COMMIT<<EOF" >> $GITHUB_ENV
+          git log -1 --pretty=%B >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -58,7 +62,7 @@ jobs:
             exit 1
           fi
           
-          message=$(echo "New Grit beta **${{ env.VERSION }}**")
-          curl -F "payload_json={\"content\":\"${message}\"}" \
+          payload=$(node -e 'console.log(JSON.stringify({content: `New Grit beta **${process.env.VERSION}**\n${process.env.COMMIT}`}))')
+          curl -F "payload_json=${payload}" \
           -F "grit_beta=@${APK_PATH}" \
-          ${{ env.WEBHOOK }}
+          "${WEBHOOK}"
