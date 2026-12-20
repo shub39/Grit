@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
@@ -102,7 +103,9 @@ fun TaskCard(
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "cardContent",
         )
-    val cardContainer by
+    // Held as a State and read in the draw phase, so the animated surface colour never enters
+    // composition and does not recompose the card on every animation frame.
+    val cardContainer =
         animateColorAsState(
             targetValue =
                 when (taskWithSubTasks.task.status) {
@@ -113,7 +116,7 @@ fun TaskCard(
             label = "cardContainer",
         )
     val cardColors =
-        CardDefaults.cardColors(containerColor = cardContainer, contentColor = cardContent)
+        CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = cardContent)
 
     Column(modifier = modifier) {
         Box {
@@ -129,7 +132,8 @@ fun TaskCard(
                                 onTap = { currentOnUpdateStatus(UpdateStatusTarget.TaskStatus) },
                             )
                         }
-                        .clip(shape),
+                        .clip(shape)
+                        .drawBehind { drawRect(cardContainer.value) },
                 colors = cardColors,
                 shape = shape,
             ) {
@@ -247,7 +251,7 @@ fun TaskCard(
                                 segmentedListItemShapes(index, taskWithSubTasks.subTasks.size).shape
                             } else detachedItemShape()
 
-                        val subTaskContainerColor by
+                        val subTaskContainerColor =
                             animateColorAsState(
                                 targetValue =
                                     if (subTask.status) {
@@ -282,10 +286,11 @@ fun TaskCard(
                                             )
                                         }
                                     }
-                                    .clip(subTaskShape),
+                                    .clip(subTaskShape)
+                                    .drawBehind { drawRect(subTaskContainerColor.value) },
                             colors =
                                 CardDefaults.cardColors(
-                                    containerColor = subTaskContainerColor,
+                                    containerColor = Color.Transparent,
                                     contentColor = subTaskContentColor,
                                 ),
                             shape = subTaskShape,

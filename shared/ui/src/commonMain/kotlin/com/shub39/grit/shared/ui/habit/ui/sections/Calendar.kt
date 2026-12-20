@@ -50,7 +50,6 @@ import com.kizitonwose.calendar.core.Year
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.CalendarType
 import com.shub39.grit.core.habits.Habit
-import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.habits.HabitWithAnalytics
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
@@ -150,7 +149,6 @@ fun Calendar(
                         today = today,
                         state = state,
                         modifier = Modifier,
-                        doneDates = currentHabit.statuses,
                         currentHabit = currentHabit,
                         edgeWeeks = edgeWeeks,
                         contentPadding = padding,
@@ -167,7 +165,6 @@ fun Calendar(
                 MONTH -> {
                     MonthlyCalendar(
                         state = state,
-                        doneDates = currentHabit.statuses,
                         today = today,
                         currentHabit = currentHabit,
                         edgeWeeks = edgeWeeks,
@@ -200,7 +197,6 @@ private fun YearlyCalendar(
     today: LocalDate,
     state: HabitState,
     modifier: Modifier,
-    doneDates: List<HabitStatus>,
     currentHabit: HabitWithAnalytics,
     onDateClick: (LocalDate, Double) -> Unit,
     edgeWeeks: List<DayOfWeek>,
@@ -256,7 +252,7 @@ private fun YearlyCalendar(
                         targetValue = currentHabit.habit.targetValue,
                         isMeasurable = currentHabit.habit.isMeasurable,
                         day = day,
-                        doneDates = doneDates,
+                        statusByDate = currentHabit.statusByDate,
                         today = today,
                         habitDays = currentHabit.habit.days,
                         edgeWeeks = edgeWeeks,
@@ -270,7 +266,6 @@ private fun YearlyCalendar(
 @Composable
 private fun MonthlyCalendar(
     state: HabitState,
-    doneDates: List<HabitStatus>,
     today: LocalDate,
     currentHabit: HabitWithAnalytics,
     edgeWeeks: List<DayOfWeek>,
@@ -301,7 +296,7 @@ private fun MonthlyCalendar(
                     targetValue = currentHabit.habit.targetValue,
                     isMeasurable = currentHabit.habit.isMeasurable,
                     day = day,
-                    doneDates = doneDates,
+                    statusByDate = currentHabit.statusByDate,
                     today = today,
                     habitDays = currentHabit.habit.days,
                     edgeWeeks = edgeWeeks,

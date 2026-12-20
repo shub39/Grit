@@ -156,7 +156,11 @@ private fun CategoryEditDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                itemsIndexed(categories, key = { _, it -> it.id }) { index, category ->
+                itemsIndexed(
+                    items = categories,
+                    key = { _, it -> it.id },
+                    contentType = { _, _ -> "category" },
+                ) { index, category ->
                     var showEditSheet by rememberSaveable { mutableStateOf(false) }
                     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 

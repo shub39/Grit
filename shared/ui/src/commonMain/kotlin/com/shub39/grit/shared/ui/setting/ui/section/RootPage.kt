@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -31,12 +32,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -85,7 +88,21 @@ fun RootPage(
     val authenticate = LocalBiometricAuth.current
     val scope = rememberCoroutineScope()
 
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val listState = rememberLazyListState()
+    // The bar stays inert when the settings list is too short to scroll, and the
+    // `ScrollableState` overload avoids the legacy behaviour that adds the scroll delta twice.
+    val scrollBehavior =
+        TopAppBarDefaults.enterAlwaysScrollBehavior(
+            scrollableState = listState,
+            canScroll = { listState.canScrollForward || listState.canScrollBackward },
+        )
+    // `canScroll` turns the behaviour completely inert for a short list, so a bar that was already
+    // collapsed when the list shrank below the viewport would never expand again. Collected
+    // through snapshotFlow so the screen body does not read scroll state in composition.
+    LaunchedEffect(scrollBehavior) {
+        snapshotFlow { listState.canScrollForward || listState.canScrollBackward }
+            .collect { canScrollNow -> if (!canScrollNow) scrollBehavior.state.heightOffset = 0f }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -106,6 +123,7 @@ fun RootPage(
         PageFill {
             LazierColumn(
                 modifier = Modifier.fillMaxHeight().widthIn(max = ContentMaxWidth),
+                state = listState,
                 contentPadding = padding,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {

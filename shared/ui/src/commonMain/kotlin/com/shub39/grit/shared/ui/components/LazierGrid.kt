@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -64,11 +65,9 @@ fun LazierGrid(
     content: LazyStaggeredGridScope.() -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-
-    LazyVerticalStaggeredGrid(
-        columns = columns,
-        state = state,
-        contentPadding =
+    // The padding is resolved once per input change instead of being reallocated on every pass.
+    val resolvedPadding =
+        remember(layoutDirection, contentPadding, extraPadding) {
             PaddingValues(
                 top = contentPadding.calculateTopPadding() + extraPadding.calculateTopPadding(),
                 bottom =
@@ -79,7 +78,13 @@ fun LazierGrid(
                 end =
                     contentPadding.calculateEndPadding(layoutDirection) +
                         extraPadding.calculateEndPadding(layoutDirection),
-            ),
+            )
+        }
+
+    LazyVerticalStaggeredGrid(
+        columns = columns,
+        state = state,
+        contentPadding = resolvedPadding,
         reverseLayout = reverseLayout,
         verticalItemSpacing = verticalItemSpacing,
         horizontalArrangement = horizontalArrangement,

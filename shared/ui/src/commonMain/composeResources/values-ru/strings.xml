@@ -103,4 +103,6 @@
     <string name="all">Все</string>
     <string name="today">Сегодня</string>
     <string name="delete_habit_category">Вы уверены? Все привычки в этой категории будут удалены</string>
+    <string name="progressive_blur">Прогрессивное размытие</string>
+    <string name="progressive_blur_desc">Плавно скрывать содержимое за верхней панелью.</string>
 </resources>

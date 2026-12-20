@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -65,10 +66,9 @@ fun LazierColumn(
     content: LazyListScope.() -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-
-    LazyColumn(
-        state = state,
-        contentPadding =
+    // The padding is resolved once per input change instead of being reallocated on every pass.
+    val resolvedPadding =
+        remember(layoutDirection, contentPadding, extraPadding) {
             PaddingValues(
                 top = contentPadding.calculateTopPadding() + extraPadding.calculateTopPadding(),
                 bottom =
@@ -79,7 +79,12 @@ fun LazierColumn(
                 end =
                     contentPadding.calculateEndPadding(layoutDirection) +
                         extraPadding.calculateEndPadding(layoutDirection),
-            ),
+            )
+        }
+
+    LazyColumn(
+        state = state,
+        contentPadding = resolvedPadding,
         reverseLayout = reverseLayout,
         verticalArrangement = verticalArrangement,
         horizontalAlignment = horizontalAlignment,

@@ -31,6 +31,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -155,25 +156,31 @@ fun ExpressiveTopBar(
 
 @Composable
 private fun expressiveTopBarGradient(): Brush {
+    val surface = colorScheme.surface
     val useProgressiveBlur = progressiveBlurPossible() && LocalProgressiveBlurEnabled.current
 
-    return if (useProgressiveBlur) {
-        // Content is faded out by the progressive blur, so the gradient only has to blend the bar
-        // into the page.
-        Brush.verticalGradient(
-            0f to colorScheme.surface,
-            0.5f to colorScheme.surface.copy(0.7f),
-            0.8f to colorScheme.surface.copy(0.5f),
-            1f to colorScheme.surface.copy(0f),
-        )
-    } else {
-        // Without the blur the gradient is the only thing keeping the scrolling content from
-        // colliding with the top bar, so it stays opaque for longer.
-        Brush.verticalGradient(
-            0f to colorScheme.surface,
-            0.35f to colorScheme.surface.copy(0.98f),
-            0.7f to colorScheme.surface.copy(0.9f),
-            1f to Color.Transparent,
-        )
+    // Building a gradient allocates the brush together with its colour and stop arrays. Caching it
+    // keeps the instance stable, so the background modifier node is not rewritten on every
+    // recomposition of the bar (which happens on every scroll offset change of the large title).
+    return remember(surface, useProgressiveBlur) {
+        if (useProgressiveBlur) {
+            // Content is faded out by the progressive blur, so the gradient only has to blend the
+            // bar into the page.
+            Brush.verticalGradient(
+                0f to surface,
+                0.5f to surface.copy(0.7f),
+                0.8f to surface.copy(0.5f),
+                1f to surface.copy(0f),
+            )
+        } else {
+            // Without the blur the gradient is the only thing keeping the scrolling content from
+            // colliding with the top bar, so it stays opaque for longer.
+            Brush.verticalGradient(
+                0f to surface,
+                0.35f to surface.copy(0.98f),
+                0.7f to surface.copy(0.9f),
+                1f to Color.Transparent,
+            )
+        }
     }
 }

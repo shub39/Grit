@@ -107,7 +107,8 @@ object SampleData {
             habitsWithAnalytics = all,
             completedHabitIds =
                 all.filter { it.habit.isCompletedToday(it.statuses.find { s -> s.date == today }) }
-                    .map { it.habit.id },
+                    .map { it.habit.id }
+                    .toSet(),
             overallAnalytics = overallAnalytics(analyticsCategory),
             analyticsHabitId = analyticsHabit?.let(::habitId),
             habitCategories = habitCategories,
