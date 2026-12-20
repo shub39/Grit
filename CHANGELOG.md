@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.5.5
+## 6.5.6
 - Performance Fixes
 - Updated  Translations
 
