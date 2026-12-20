@@ -21,8 +21,6 @@ import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -32,7 +30,6 @@ import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.components.LazierDefaults.lazierEdgeBlur
@@ -64,21 +61,10 @@ fun LazierGrid(
     overscrollEffect: OverscrollEffect? = rememberOverscrollEffect(),
     content: LazyStaggeredGridScope.() -> Unit,
 ) {
-    val layoutDirection = LocalLayoutDirection.current
-    // The padding is resolved once per input change instead of being reallocated on every pass.
+    // See `LazierColumn` for why the sum is lazy and keyed on the instances only.
     val resolvedPadding =
-        remember(layoutDirection, contentPadding, extraPadding) {
-            PaddingValues(
-                top = contentPadding.calculateTopPadding() + extraPadding.calculateTopPadding(),
-                bottom =
-                    contentPadding.calculateBottomPadding() + extraPadding.calculateBottomPadding(),
-                start =
-                    contentPadding.calculateStartPadding(layoutDirection) +
-                        extraPadding.calculateStartPadding(layoutDirection),
-                end =
-                    contentPadding.calculateEndPadding(layoutDirection) +
-                        extraPadding.calculateEndPadding(layoutDirection),
-            )
+        remember(contentPadding, extraPadding) {
+            CombinedPaddingValues(contentPadding, extraPadding)
         }
 
     LazyVerticalStaggeredGrid(

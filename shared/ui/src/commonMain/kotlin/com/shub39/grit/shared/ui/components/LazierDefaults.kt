@@ -20,17 +20,49 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
 import com.shub39.grit.shared.ui.progressiveBlurPossible
+
+/**
+ * Adds [extra] to [content] without reading either of them up front.
+ *
+ * The sum is computed lazily on read because `Scaffold` hands its body a single [PaddingValues]
+ * instance whose values change in place as the top bar is measured. Reading it eagerly in
+ * composition leaves only two options, both wrong: cache the result and freeze the padding at
+ * whichever height the chrome happened to measure first (on the first frame of a process the window
+ * insets have not been dispatched yet, so that height is short by the status bar), or re-read it on
+ * every composition and recompose the whole page on every frame of the app bar collapse. Read from
+ * the layout phase instead and the current value arrives without either cost.
+ */
+@Stable
+internal class CombinedPaddingValues(
+    private val content: PaddingValues,
+    private val extra: PaddingValues,
+) : PaddingValues {
+    override fun calculateTopPadding(): Dp =
+        content.calculateTopPadding() + extra.calculateTopPadding()
+
+    override fun calculateBottomPadding(): Dp =
+        content.calculateBottomPadding() + extra.calculateBottomPadding()
+
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+        content.calculateLeftPadding(layoutDirection) + extra.calculateLeftPadding(layoutDirection)
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+        content.calculateRightPadding(layoutDirection) +
+            extra.calculateRightPadding(layoutDirection)
+}
 
 /** Space reserved by the app chrome that is drawn on top of the page content. */
 object PageInsets {

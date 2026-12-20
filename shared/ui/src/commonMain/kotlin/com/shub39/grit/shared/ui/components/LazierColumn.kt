@@ -21,8 +21,6 @@ import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.components.LazierDefaults.lazierEdgeBlur
 
@@ -65,21 +62,15 @@ fun LazierColumn(
     cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
     content: LazyListScope.() -> Unit,
 ) {
-    val layoutDirection = LocalLayoutDirection.current
-    // The padding is resolved once per input change instead of being reallocated on every pass.
+    // Keyed on the instances only, never on their values. The padding handed over by `Scaffold`
+    // changes in place while the app bar is measured, so summing it here would either freeze the
+    // padding at the first measurement - the frame where the window insets have not been dispatched
+    // yet, which is why this only ever went wrong on the first composition of the screen - or
+    // recompose the page on every frame of the collapse. CombinedPaddingValues reads it in the
+    // layout phase, which gets the current value without either cost.
     val resolvedPadding =
-        remember(layoutDirection, contentPadding, extraPadding) {
-            PaddingValues(
-                top = contentPadding.calculateTopPadding() + extraPadding.calculateTopPadding(),
-                bottom =
-                    contentPadding.calculateBottomPadding() + extraPadding.calculateBottomPadding(),
-                start =
-                    contentPadding.calculateStartPadding(layoutDirection) +
-                        extraPadding.calculateStartPadding(layoutDirection),
-                end =
-                    contentPadding.calculateEndPadding(layoutDirection) +
-                        extraPadding.calculateEndPadding(layoutDirection),
-            )
+        remember(contentPadding, extraPadding) {
+            CombinedPaddingValues(contentPadding, extraPadding)
         }
 
     LazyColumn(
