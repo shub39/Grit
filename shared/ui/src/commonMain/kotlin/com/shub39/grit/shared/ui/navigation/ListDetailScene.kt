@@ -45,22 +45,20 @@ data class ListDetailScene<T : Any>(
 ) : Scene<T> {
     override val entries: List<NavEntry<T>> = listOf(listEntry, detailEntry)
     override val content: @Composable (() -> Unit) = {
-        CompositionLocalProvider(LocalSharedTransitionsEnabled provides false) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.weight(0.4f)) { listEntry.Content() }
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.weight(0.4f)) { listEntry.Content() }
 
-                CompositionLocalProvider(LocalBackButtonVisibility provides false) {
-                    Column(modifier = Modifier.weight(0.6f)) {
-                        AnimatedContent(
-                            targetState = detailEntry,
-                            contentKey = { entry -> entry.contentKey },
-                            transitionSpec = {
-                                slideInHorizontally(initialOffsetX = { it }) togetherWith
+            CompositionLocalProvider(LocalBackButtonVisibility provides false) {
+                Column(modifier = Modifier.weight(0.6f)) {
+                    AnimatedContent(
+                        targetState = detailEntry,
+                        contentKey = { entry -> entry.contentKey },
+                        transitionSpec = {
+                            slideInHorizontally(initialOffsetX = { it }) togetherWith
                                     slideOutHorizontally(targetOffsetX = { -it })
-                            },
-                        ) { entry ->
-                            entry.Content()
-                        }
+                        },
+                    ) { entry ->
+                        entry.Content()
                     }
                 }
             }

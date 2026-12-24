@@ -99,48 +99,46 @@ fun GritNavDisplay(
                         sharedTransitionScope = this,
                     )
 
-                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-                    NavDisplay(
-                        backStack = topLevelBackStack.backStack,
-                        sharedTransitionScope = this,
-                        sceneDecoratorStrategies =
-                            listOf(responsiveNavigationSceneDecoratorStrategy),
-                        sceneStrategies = listOf(twoPaneSceneStrategy, listDetailSceneStrategy),
-                        onBack = { topLevelBackStack.removeLast() },
-                        entryProvider =
-                            entryProvider {
-                                entry<TaskList>(metadata = fadeTransitionMetadata()) {
-                                    val viewModel = koinViewModel<TasksViewModel>()
-                                    val state by viewModel.state.collectAsStateWithLifecycle()
+                NavDisplay(
+                    backStack = topLevelBackStack.backStack,
+                    sharedTransitionScope = this,
+                    sceneDecoratorStrategies =
+                        listOf(responsiveNavigationSceneDecoratorStrategy),
+                    sceneStrategies = listOf(twoPaneSceneStrategy, listDetailSceneStrategy),
+                    onBack = { topLevelBackStack.removeLast() },
+                    entryProvider =
+                        entryProvider {
+                            entry<TaskList>(metadata = fadeTransitionMetadata()) {
+                                val viewModel = koinViewModel<TasksViewModel>()
+                                val state by viewModel.state.collectAsStateWithLifecycle()
 
-                                    TasksPage(
-                                        state = state,
-                                        onAction = viewModel::onAction,
-                                        isPlusUser = globalState.isUserSubscribed,
-                                        onOpenPaywall = { topLevelBackStack.add(Paywall) },
-                                    )
-                                }
-
-                                habitsScreens(
-                                    topLevelBackStack = topLevelBackStack,
-                                    globalState = globalState,
-                                    isExpanded = !windowSizeClass.isWidthCompact(),
+                                TasksPage(
+                                    state = state,
+                                    onAction = viewModel::onAction,
+                                    isPlusUser = globalState.isUserSubscribed,
+                                    onOpenPaywall = { topLevelBackStack.add(Paywall) },
                                 )
+                            }
 
-                                entry<Paywall>(metadata = verticalTransitionMetadata()) {
-                                    paywall(globalState.isUserSubscribed) {
-                                        globalVM.updateSubscription()
-                                        topLevelBackStack.removeLast()
-                                    }
+                            habitsScreens(
+                                topLevelBackStack = topLevelBackStack,
+                                globalState = globalState,
+                                isExpanded = !windowSizeClass.isWidthCompact(),
+                            )
+
+                            entry<Paywall>(metadata = verticalTransitionMetadata()) {
+                                paywall(globalState.isUserSubscribed) {
+                                    globalVM.updateSubscription()
+                                    topLevelBackStack.removeLast()
                                 }
+                            }
 
-                                settingsScreens(
-                                    topLevelBackStack = topLevelBackStack,
-                                    globalState = globalState,
-                                )
-                            },
-                    )
-                }
+                            settingsScreens(
+                                topLevelBackStack = topLevelBackStack,
+                                globalState = globalState,
+                            )
+                        },
+                )
             }
         }
     }
@@ -205,12 +203,12 @@ private fun EntryProviderScope<Routes>.habitsScreens(
     entry<OverallAnalytics>(
         metadata =
             TwoPaneScene.twoPane() +
-                ListDetailScene.detailPane() +
-                if (isExpanded) {
-                    horizontalTransitionMetadata()
-                } else {
-                    verticalTransitionMetadata()
-                }
+                    ListDetailScene.detailPane() +
+                    if (isExpanded) {
+                        horizontalTransitionMetadata()
+                    } else {
+                        verticalTransitionMetadata()
+                    }
     ) {
         val viewModel = koinViewModel<HabitViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
