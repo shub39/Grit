@@ -39,7 +39,7 @@ abstract class TaskDatabase : RoomDatabase() {
 
     abstract fun subTaskDao(): SubTaskDao
 
-    companion object {
+    companion {
         const val DB_NAME = "task_database"
         const val SCHEMA_VERSION = 6
     }

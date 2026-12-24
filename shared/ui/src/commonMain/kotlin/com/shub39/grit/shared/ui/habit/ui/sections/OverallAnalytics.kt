@@ -50,15 +50,15 @@ import com.kizitonwose.calendar.compose.heatmapcalendar.rememberHeatMapCalendarS
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getGridMinWidth
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.LazierGrid
+import com.shub39.grit.shared.ui.getGridMinWidth
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.filterByCategory
 import com.shub39.grit.shared.ui.habit.ui.component.stats.HabitHeatMap
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeekDayBreakdown
+import com.shub39.grit.shared.ui.isWidthExpanded
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import grit.shared.ui.generated.resources.*

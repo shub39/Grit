@@ -42,7 +42,7 @@ import org.koin.core.component.get
 
 class GritIntentReceiver : BroadcastReceiver(), KoinComponent {
 
-    companion object {
+    companion {
         private const val TAG = "GritIntentReceiver"
     }
 

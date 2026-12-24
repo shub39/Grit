@@ -32,12 +32,12 @@ kotlin {
             "-Xexpect-actual-classes",
             "-Xcontext-sensitive-resolution",
             "-Xcompanion-blocks-and-extensions",
-            "-Xfull-value-classes"
+            "-Xfull-value-classes",
         )
         optIn.addAll(
             "ExperimentalStdlibApi",
             "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
-            "androidx.compose.material3.ExperimentalMaterial3Api"
+            "androidx.compose.material3.ExperimentalMaterial3Api",
         )
     }
 

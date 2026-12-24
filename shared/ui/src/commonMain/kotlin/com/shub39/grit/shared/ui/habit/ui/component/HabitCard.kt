@@ -293,13 +293,13 @@ fun HabitCard(
                                 .then(
                                     if (done != null) {
                                         val donePrevious =
-                                            habitWithAnalytics.statusByDate().containsKey(
-                                                weekDay.date.minusDays(1)
-                                            )
+                                            habitWithAnalytics
+                                                .statusByDate()
+                                                .containsKey(weekDay.date.minusDays(1))
                                         val doneAfter =
-                                            habitWithAnalytics.statusByDate().containsKey(
-                                                weekDay.date.plusDays(1)
-                                            )
+                                            habitWithAnalytics
+                                                .statusByDate()
+                                                .containsKey(weekDay.date.plusDays(1))
                                         val shape =
                                             when {
                                                 donePrevious && doneAfter ->

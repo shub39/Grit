@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getSheetMaxWidth
+import com.shub39.grit.shared.ui.getSheetMaxWidth
 
 @Composable
 fun GritBottomSheet(

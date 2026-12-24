@@ -35,7 +35,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
+import com.shub39.grit.shared.ui.isWidthCompact
 
 /** A [Scene] that displays a list and a detail [NavEntry] side-by-side in a 40/60 split. */
 data class ListDetailScene<T : Any>(
@@ -71,7 +71,7 @@ data class ListDetailScene<T : Any>(
         }
     }
 
-    companion object {
+    companion {
         /**
          * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
          * list pane of a [ListDetailScene].

@@ -41,7 +41,7 @@ import org.koin.core.annotation.Single
 @Single(binds = [AlarmScheduler::class])
 class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler {
 
-    companion object {
+    companion {
         private const val TAG = "NotificationAlarmScheduler"
     }
 
@@ -77,10 +77,12 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            scheduleTime.toInstant(
-                TimeZoneContext.System.currentTimeZone(),
-                TransitionHandler.USE_OFFSET_BEFORE
-            ).toEpochMilliseconds(),
+            scheduleTime
+                .toInstant(
+                    TimeZoneContext.System.currentTimeZone(),
+                    TransitionHandler.USE_OFFSET_BEFORE,
+                )
+                .toEpochMilliseconds(),
             pendingIntent,
         )
 
@@ -115,10 +117,12 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            scheduleTime.toInstant(
-                TimeZoneContext.System.currentTimeZone(),
-                TransitionHandler.USE_OFFSET_BEFORE
-            ).toEpochMilliseconds(),
+            scheduleTime
+                .toInstant(
+                    TimeZoneContext.System.currentTimeZone(),
+                    TransitionHandler.USE_OFFSET_BEFORE,
+                )
+                .toEpochMilliseconds(),
             pendingIntent,
         )
 
@@ -153,10 +157,12 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            scheduleTime.toInstant(
-                TimeZoneContext.System.currentTimeZone(),
-                TransitionHandler.USE_OFFSET_BEFORE
-            ).toEpochMilliseconds(),
+            scheduleTime
+                .toInstant(
+                    TimeZoneContext.System.currentTimeZone(),
+                    TransitionHandler.USE_OFFSET_BEFORE,
+                )
+                .toEpochMilliseconds(),
             pendingIntent,
         )
 

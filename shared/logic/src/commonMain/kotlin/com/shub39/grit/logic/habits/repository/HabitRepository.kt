@@ -250,8 +250,6 @@ class HabitRepository(
     }
 
     override suspend fun insertHabitStatus(habitStatus: HabitStatus) {
-        // A habit has at most one status per day, replace any previous value instead of duplicating
-        // it
         habitStatusDao.deleteStatus(habitStatus.habitId, habitStatus.date)
         habitStatusDao.insertHabitStatus(habitStatus.toHabitStatusEntity())
 

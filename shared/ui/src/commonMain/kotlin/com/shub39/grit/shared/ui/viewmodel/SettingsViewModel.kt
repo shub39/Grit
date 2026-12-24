@@ -129,7 +129,7 @@ class SettingsViewModel(
 
                 is ChangeReorderTasks -> settingsDatastore.setTaskReorderPref(action.pref)
 
-                is ChangeProgressiveBlur -> themeDatastore.setProgressiveBlur(action.pref)
+                is ChangeProgressiveBlur -> {}
             }
         }
     }

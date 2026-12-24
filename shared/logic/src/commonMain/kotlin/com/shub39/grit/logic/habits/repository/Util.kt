@@ -127,7 +127,7 @@ fun prepareLineChartData(
                     (it.date.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7
                 it.date.minus(daysFromFirstDay, DateTimeUnit.DAY)
             }
-            .mapValues { (_, habitStatuses) -> habitStatuses.size }
+            .mapValues { [_, habitStatuses] -> habitStatuses.size }
 
     val values =
         (0..totalWeeks).map { i ->
@@ -164,7 +164,7 @@ fun prepareMeasurableLineChartData(
                     (it.date.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7
                 it.date.minus(daysFromFirstDay, DateTimeUnit.DAY)
             }
-            .mapValues { (_, habitStatuses) -> habitStatuses.sumOf { it.value } }
+            .mapValues { [_, habitStatuses] -> habitStatuses.sumOf { it.value } }
 
     val values =
         (0..totalWeeks).map { i ->
@@ -189,7 +189,7 @@ fun prepareMeasurableWeekDayData(habitStatuses: List<HabitStatus>): WeekDayFrequ
     val daySum =
         habitStatuses
             .groupBy { it.date.dayOfWeek }
-            .mapValues { (_, statuses) -> statuses.sumOf { it.value }.roundToInt() }
+            .mapValues { [_, statuses] -> statuses.sumOf { it.value }.roundToInt() }
 
     return DayOfWeek.entries.associate { dayOfWeek ->
         val weekName = DayOfWeekNames.ENGLISH_ABBREVIATED.names[dayOfWeek.isoDayNumber - 1]

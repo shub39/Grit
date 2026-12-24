@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.LocalProgressiveBlurEnabled
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
+import com.shub39.grit.shared.ui.isWidthCompact
 import com.shub39.grit.shared.ui.progressiveBlurPossible
 
 /**

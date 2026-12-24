@@ -30,7 +30,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
+import com.shub39.grit.shared.ui.isWidthCompact
 
 // --- TwoPaneScene ---
 /** A custom [Scene] that displays two [NavEntry]s side-by-side in a 50/50 split. */
@@ -52,7 +52,7 @@ data class TwoPaneScene<T : Any>(
         }
     }
 
-    companion object {
+    companion {
         /**
          * Helper function to add metadata to a [NavEntry] indicating it can be displayed in a
          * two-pane layout.

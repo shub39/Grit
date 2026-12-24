@@ -18,9 +18,27 @@ package com.shub39.grit.core.habits
 
 import kotlinx.datetime.LocalDate
 
-
 fun Habit.isMeasurable(): Boolean = targetValue > 0.0
 
 fun HabitStatus?.isCompletedToday(): Boolean = this != null && this.value > 0.0
 
-fun HabitWithAnalytics.statusByDate(): Map<LocalDate, HabitStatus> = statuses.associateBy { it.date }
+fun HabitWithAnalytics.statusByDate(): Map<LocalDate, HabitStatus> =
+    statuses.associateBy { it.date }
+
+fun WeeklyTimePeriod.toWeeks(): Int {
+    return when (this) {
+        MONTHS_2 -> 8
+        MONTHS_4 -> 16
+        MONTHS_8 -> 32
+        YEARS_1 -> 52
+    }
+}
+
+fun WeeklyTimePeriod.toDisplayString(): String {
+    return when (this) {
+        MONTHS_2 -> "2M"
+        MONTHS_4 -> "4M"
+        MONTHS_8 -> "8M"
+        YEARS_1 -> "1Y"
+    }
+}

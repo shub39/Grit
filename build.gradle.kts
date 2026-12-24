@@ -15,7 +15,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import com.diffplug.gradle.spotless.SpotlessExtension
-import org.gradle.kotlin.dsl.support.kotlinCompilerOptions
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -51,5 +50,4 @@ allprojects {
             endWithNewline()
         }
     }
-
 }

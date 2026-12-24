@@ -28,7 +28,7 @@ class BillingInitializer {
         Purchases.configure(PurchasesConfiguration.Builder(context, PURCHASES_KEY).build())
     }
 
-    companion object {
+    companion {
         private const val PURCHASES_KEY = "goog_KDirsiVgqVxGhxxgNyxkKZWmLZH"
     }
 }

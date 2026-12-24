@@ -32,7 +32,7 @@ import org.koin.core.annotation.Single
 
 @Single(binds = [ThemeDatastore::class])
 class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeDatastore {
-    companion object {
+    companion {
         /** Opaque white, matches `Color.White.toArgb()`. */
         private const val DEFAULT_SEED_COLOR: Int = 0xFFFFFFFF.toInt()
 
@@ -109,12 +109,5 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
 
     override suspend fun setFontPref(font: Fonts) {
         datastore.edit { prefs -> prefs[fontPrefKey] = font.name }
-    }
-
-    override fun getProgressiveBlurFlow(): Flow<Boolean> =
-        datastore.data.map { prefs -> prefs[progressiveBlurKey] ?: false }
-
-    override suspend fun setProgressiveBlur(pref: Boolean) {
-        datastore.edit { prefs -> prefs[progressiveBlurKey] = pref }
     }
 }

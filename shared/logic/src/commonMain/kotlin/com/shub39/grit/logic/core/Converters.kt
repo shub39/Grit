@@ -50,10 +50,12 @@ object Converters {
 
     @ColumnTypeConverter
     fun dateToTimestamp(date: LocalDateTime?): Long? {
-        return date?.toInstant(
-            TimeZoneContext.System.currentTimeZone(),
-            TransitionHandler.USE_OFFSET_BEFORE
-        )?.epochSeconds
+        return date
+            ?.toInstant(
+                TimeZoneContext.System.currentTimeZone(),
+                TransitionHandler.USE_OFFSET_BEFORE,
+            )
+            ?.epochSeconds
     }
 
     @ColumnTypeConverter

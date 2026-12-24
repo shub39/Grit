@@ -20,8 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 interface HabitRepo {
-    @IgnorableReturnValue
-    suspend fun upsertHabit(habit: Habit): Long
+    @IgnorableReturnValue suspend fun upsertHabit(habit: Habit): Long
 
     suspend fun deleteHabit(habitId: Long)
 

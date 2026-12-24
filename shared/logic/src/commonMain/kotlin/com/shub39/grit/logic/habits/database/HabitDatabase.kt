@@ -42,7 +42,7 @@ abstract class HabitDatabase : RoomDatabase() {
 
     abstract fun habitCategoryDao(): HabitCategoryDao
 
-    companion object {
+    companion {
         const val SCHEMA_VERSION = 7
         const val DB_NAME = "habit_database"
 

@@ -82,7 +82,6 @@ import com.shub39.grit.shared.ui.components.endItemShape
 import com.shub39.grit.shared.ui.components.leadingItemShape
 import com.shub39.grit.shared.ui.components.listItemColors
 import com.shub39.grit.shared.ui.components.middleItemShape
-import com.shub39.grit.shared.ui.habit.ui.component.HabitType.Companion.toStringRes
 import com.shub39.grit.shared.ui.theme.GritTheme
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
@@ -105,15 +104,13 @@ private const val MIN_TARGET_VALUE = 0.01
 private enum class HabitType {
     YES_NO,
     MEASURE_ABLE;
-
-    companion object {
-        fun HabitType.toStringRes(): StringResource =
-            when (this) {
-                YES_NO -> Res.string.yes_or_no
-                MEASURE_ABLE -> Res.string.measure_able
-            }
-    }
 }
+
+private fun HabitType.toStringRes(): StringResource =
+    when (this) {
+        YES_NO -> Res.string.yes_or_no
+        MEASURE_ABLE -> Res.string.measure_able
+    }
 
 @Composable
 expect fun HabitUpsertSheet(
@@ -325,7 +322,7 @@ fun HabitUpsertSheetContent(
                                     },
                                     enabled =
                                         !(newHabit.days.size == 1 &&
-                                            newHabit.days.contains(dayOfWeek)),
+                                                newHabit.days.contains(dayOfWeek)),
                                     modifier = Modifier.weight(1f),
                                     content = { Text(text = dayOfWeek.name.take(1)) },
                                 )
@@ -408,9 +405,10 @@ fun HabitUpsertSheetContent(
                                 modifier = Modifier.weight(1f),
                                 isError =
                                     targetValueState.text.isNotBlank() &&
-                                        (targetValueState.text.toString().toDoubleOrNull()?.let {
-                                            it !in MIN_TARGET_VALUE..MAX_TARGET_VALUE
-                                        } ?: true),
+                                            (targetValueState.text.toString().toDoubleOrNull()
+                                                ?.let {
+                                                    it !in MIN_TARGET_VALUE..MAX_TARGET_VALUE
+                                                } ?: true),
                             )
 
                             OutlinedTextField(
@@ -522,14 +520,14 @@ fun HabitUpsertSheetContent(
                         .fillMaxWidth(),
                 enabled =
                     descTextFieldState.text.length <= DESCRIPTION_STRING_LIMIT &&
-                        titleTextFieldState.text.length <= TITLE_STRING_LIMIT &&
-                        titleTextFieldState.text.isNotBlank() &&
-                        (currentHabitType != HabitType.MEASURE_ABLE ||
-                            (targetValueState.text.toString().toDoubleOrNull()?.let {
-                                it in MIN_TARGET_VALUE..MAX_TARGET_VALUE
-                            } ?: false &&
-                                targetUnitState.text.isNotBlank() &&
-                                targetUnitState.text.length <= UNIT_STRING_LIMIT)),
+                            titleTextFieldState.text.length <= TITLE_STRING_LIMIT &&
+                            titleTextFieldState.text.isNotBlank() &&
+                            (currentHabitType != HabitType.MEASURE_ABLE ||
+                                    (targetValueState.text.toString().toDoubleOrNull()?.let {
+                                        it in MIN_TARGET_VALUE..MAX_TARGET_VALUE
+                                    } ?: false &&
+                                            targetUnitState.text.isNotBlank() &&
+                                            targetUnitState.text.length <= UNIT_STRING_LIMIT)),
             ) {
                 Text(
                     text =

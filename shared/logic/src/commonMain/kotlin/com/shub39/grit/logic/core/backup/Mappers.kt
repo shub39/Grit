@@ -35,10 +35,13 @@ fun Habit.toHabitSchema(): HabitSchema {
         title = title,
         description = description,
         index = index,
-        time = time.toInstant(
-            TimeZoneContext.System.currentTimeZone(),
-            TransitionHandler.USE_OFFSET_BEFORE
-        ).toEpochMilliseconds(),
+        time =
+            time
+                .toInstant(
+                    TimeZoneContext.System.currentTimeZone(),
+                    TransitionHandler.USE_OFFSET_BEFORE,
+                )
+                .toEpochMilliseconds(),
         days = Converters.dayOfWeekToString(days),
         reminder = reminder,
         targetValue = targetValue,
@@ -53,7 +56,9 @@ fun HabitSchema.toHabit(): Habit {
         title = title,
         description = description,
         index = index,
-        time = Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
+        time =
+            Instant.fromEpochMilliseconds(time)
+                .toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
         days = Converters.dayOfWeekFromString(days),
         reminder = reminder,
         targetValue = targetValue,

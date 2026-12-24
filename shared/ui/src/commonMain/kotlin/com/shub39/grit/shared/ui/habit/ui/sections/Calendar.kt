@@ -55,7 +55,6 @@ import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.habits.statusByDate
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.LazierBlur
 import com.shub39.grit.shared.ui.components.LazierDefaults
@@ -68,6 +67,7 @@ import com.shub39.grit.shared.ui.habit.ui.component.CalendarMonthHeader
 import com.shub39.grit.shared.ui.habit.ui.component.HabitStatusDialog
 import com.shub39.grit.shared.ui.habit.ui.component.MonthlyCalendarDayContent
 import com.shub39.grit.shared.ui.habit.ui.component.YearlyCalendarDayContent
+import com.shub39.grit.shared.ui.isWidthExpanded
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import com.shub39.grit.shared.ui.toStringRes

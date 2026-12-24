@@ -31,7 +31,7 @@ import org.koin.core.annotation.Single
 @Single(binds = [SettingsDatastore::class])
 class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : SettingsDatastore {
 
-    companion object {
+    companion {
         private val startOfWeekKey = stringPreferencesKey("start_of_week")
         private val startingSectionKey = stringPreferencesKey("starting_page")
         private val is24HrKey = booleanPreferencesKey("is_24Hr")

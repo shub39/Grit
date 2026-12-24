@@ -101,9 +101,9 @@ import com.shub39.grit.core.tasks.CategoryColors
 import com.shub39.grit.core.tasks.SubTask
 import com.shub39.grit.core.tasks.Task
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getDialogMaxHeight
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthCompact
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
+import com.shub39.grit.shared.ui.getDialogMaxHeight
+import com.shub39.grit.shared.ui.isWidthCompact
+import com.shub39.grit.shared.ui.isWidthExpanded
 import com.shub39.grit.shared.ui.components.CompletionConfetti
 import com.shub39.grit.shared.ui.components.Empty
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar

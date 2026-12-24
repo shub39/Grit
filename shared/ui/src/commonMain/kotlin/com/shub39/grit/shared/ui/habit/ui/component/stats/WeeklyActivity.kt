@@ -57,11 +57,11 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastRoundToInt
 import com.shub39.grit.core.habits.WeeklyTimePeriod
-import com.shub39.grit.core.habits.WeeklyTimePeriod.Companion.toDisplayString
-import com.shub39.grit.core.habits.WeeklyTimePeriod.Companion.toWeeks
+import com.shub39.grit.core.habits.toDisplayString
+import com.shub39.grit.core.habits.toWeeks
 import com.shub39.grit.shared.ui.GritPreviewWrapper
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getChartMaxHeight
+import com.shub39.grit.shared.ui.getChartMaxHeight
 import com.shub39.grit.shared.ui.habit.ui.component.AnalyticsCard
 import com.shub39.grit.shared.ui.habit.ui.component.NotEnoughData
 import com.shub39.grit.shared.ui.theme.flexFontRounded

@@ -82,7 +82,6 @@ import com.shub39.grit.core.now
 import com.shub39.grit.core.tasks.CategoryColors
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getDialogMaxHeight
 import com.shub39.grit.shared.ui.components.CompletionConfetti
 import com.shub39.grit.shared.ui.components.Empty
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
@@ -95,6 +94,7 @@ import com.shub39.grit.shared.ui.components.endItemShape
 import com.shub39.grit.shared.ui.components.leadingItemShape
 import com.shub39.grit.shared.ui.components.listItemColors
 import com.shub39.grit.shared.ui.components.middleItemShape
+import com.shub39.grit.shared.ui.getDialogMaxHeight
 import com.shub39.grit.shared.ui.habit.HabitFilter
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction

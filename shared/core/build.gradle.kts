@@ -28,11 +28,9 @@ kotlin {
             "-Xexpect-actual-classes",
             "-Xcontext-sensitive-resolution",
             "-Xcompanion-blocks-and-extensions",
-            "-Xfull-value-classes"
+            "-Xfull-value-classes",
         )
-        optIn.addAll(
-            "ExperimentalStdlibApi"
-        )
+        optIn.addAll("ExperimentalStdlibApi")
     }
 
     jvm()
