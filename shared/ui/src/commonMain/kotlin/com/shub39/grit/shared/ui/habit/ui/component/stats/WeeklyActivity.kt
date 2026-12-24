@@ -57,11 +57,11 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastRoundToInt
 import com.shub39.grit.core.habits.WeeklyTimePeriod
-import com.shub39.grit.core.habits.WeeklyTimePeriod.Companion.toDisplayString
-import com.shub39.grit.core.habits.WeeklyTimePeriod.Companion.toWeeks
+import com.shub39.grit.core.habits.toDisplayString
+import com.shub39.grit.core.habits.toWeeks
 import com.shub39.grit.shared.ui.GritPreviewWrapper
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getChartMaxHeight
+import com.shub39.grit.shared.ui.getChartMaxHeight
 import com.shub39.grit.shared.ui.habit.ui.component.AnalyticsCard
 import com.shub39.grit.shared.ui.habit.ui.component.NotEnoughData
 import com.shub39.grit.shared.ui.theme.flexFontRounded
@@ -70,14 +70,12 @@ import kotlin.random.Random
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Height the bars are scaled against, the tallest one reaches it. */
 private val BarMaxHeight = 200.dp
 
 @Composable
 fun WeeklyActivity(
     lineChartData: List<Double>,
     modifier: Modifier = Modifier,
-    // Screenshot seam: the period the chart starts on, the toggle still owns it afterwards.
     initialTimePeriod: WeeklyTimePeriod = WeeklyTimePeriod.MONTHS_2,
 ) {
     var selectedTimePeriod by rememberSaveable { mutableStateOf(initialTimePeriod) }
@@ -88,8 +86,6 @@ fun WeeklyActivity(
                 .takeIf { it.any { value -> value != 0.0 } }
                 ?.maxOrNull()
         }
-    // Kept as a State and read in the layout phase of the bars, so growing the chart does not
-    // recompose the 52 bars on every frame.
     val animatedMax =
         animateFloatAsState(targetValue = max?.toFloat() ?: 1f, label = "WeeklyActivityMax")
 

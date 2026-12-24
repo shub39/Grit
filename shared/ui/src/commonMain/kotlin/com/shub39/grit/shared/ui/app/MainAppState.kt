@@ -27,7 +27,7 @@ data class MainAppState(
     val isAppUnlocked: Boolean = false,
     val isBiometricLockOn: Boolean? = null,
     val isUserSubscribed: Boolean = false,
-    val startingSection: Sections = Sections.Tasks,
+    val startingSection: Sections = Sections.TASKS,
     val theme: Theme = Theme(),
     val isFoss: Boolean = false,
 )

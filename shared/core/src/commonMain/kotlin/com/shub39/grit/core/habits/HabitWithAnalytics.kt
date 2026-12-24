@@ -16,8 +16,6 @@
  */
 package com.shub39.grit.core.habits
 
-import kotlinx.datetime.LocalDate
-
 typealias WeeklyComparisonData = List<Double>
 
 typealias WeekDayFrequencyData = Map<String, Int>
@@ -43,13 +41,4 @@ data class HabitWithAnalytics(
     val currentStreak: Int,
     val bestStreak: Int,
     val startedDaysAgo: Long,
-) {
-    /**
-     * [statuses] indexed by date, built once per instance.
-     *
-     * Every calendar and heat map cell looks up the status of its own day plus both neighbours, so
-     * scanning [statuses] for each lookup is O(n) per cell and O(n^2) per calendar pass. Reading
-     * from this map makes each of those lookups O(1).
-     */
-    val statusByDate: Map<LocalDate, HabitStatus> = statuses.associateBy { it.date }
-}
+)

@@ -16,13 +16,10 @@
  */
 package com.shub39.grit.shared.ui.habit.ui.component
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,22 +27,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.toShape
@@ -60,28 +48,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitCategory
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.now
-import com.shub39.grit.core.toFormattedString
-import com.shub39.grit.shared.ui.components.ExpressiveSwitch
 import com.shub39.grit.shared.ui.components.GritBottomSheet
 import com.shub39.grit.shared.ui.components.GritTimePicker
-import com.shub39.grit.shared.ui.components.ListSelect
-import com.shub39.grit.shared.ui.components.detachedItemShape
-import com.shub39.grit.shared.ui.components.endItemShape
-import com.shub39.grit.shared.ui.components.leadingItemShape
-import com.shub39.grit.shared.ui.components.listItemColors
-import com.shub39.grit.shared.ui.components.middleItemShape
-import com.shub39.grit.shared.ui.habit.ui.component.HabitType.Companion.toStringRes
 import com.shub39.grit.shared.ui.theme.GritTheme
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
@@ -91,28 +67,14 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-private const val TITLE_STRING_LIMIT = 50
-private const val DESCRIPTION_STRING_LIMIT = 200
-private const val UNIT_STRING_LIMIT = 20
-private const val MAX_TARGET_VALUE = 999_999.0
-private const val MIN_TARGET_VALUE = 0.01
-
-private enum class HabitType {
-    YES_NO,
-    MEASURE_ABLE;
-
-    companion object {
-        fun HabitType.toStringRes(): StringResource =
-            when (this) {
-                YES_NO -> Res.string.yes_or_no
-                MEASURE_ABLE -> Res.string.measure_able
-            }
-    }
-}
+internal const val TITLE_STRING_LIMIT = 50
+internal const val DESCRIPTION_STRING_LIMIT = 200
+internal const val UNIT_STRING_LIMIT = 20
+internal const val MAX_TARGET_VALUE = 999_999.0
+internal const val MIN_TARGET_VALUE = 0.01
 
 @Composable
 expect fun HabitUpsertSheet(
@@ -144,7 +106,7 @@ fun HabitUpsertSheetContent(
     var timePickerDialog by rememberSaveable { mutableStateOf(false) }
 
     var currentHabitType by remember {
-        mutableStateOf(if (newHabit.isMeasurable) HabitType.MEASURE_ABLE else HabitType.YES_NO)
+        mutableStateOf(if (newHabit.isMeasurable()) HabitType.MEASURE_ABLE else HabitType.YES_NO)
     }
 
     val titleTextFieldState =
@@ -217,9 +179,6 @@ fun HabitUpsertSheetContent(
             )
         }
 
-        // A plain scrollable Column: the sheet holds three fixed sections, so there is nothing for
-        // a
-        // lazy layout to recycle.
         Column(
             modifier =
                 Modifier.fillMaxWidth()
@@ -229,277 +188,37 @@ fun HabitUpsertSheetContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column {
-                // title
-                OutlinedTextField(
-                    state = titleTextFieldState,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    shape = MaterialTheme.shapes.medium,
-                    keyboardOptions =
-                        KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.Next,
-                        ),
-                    label = {
-                        if (titleTextFieldState.text.length <= TITLE_STRING_LIMIT) {
-                            Text(
-                                text =
-                                    stringResource(
-                                        if (isEditSheet) Res.string.update_title
-                                        else Res.string.title
-                                    )
-                            )
-                        } else {
-                            Text(text = stringResource(Res.string.too_long))
-                        }
-                    },
-                    isError = titleTextFieldState.text.length > TITLE_STRING_LIMIT,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                )
+            HabitTitleFields(
+                titleTextFieldState = titleTextFieldState,
+                descTextFieldState = descTextFieldState,
+                isEditSheet = isEditSheet,
+                focusRequester = focusRequester,
+            )
 
-                // desc
-                OutlinedTextField(
-                    state = descTextFieldState,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    shape = MaterialTheme.shapes.medium,
-                    keyboardOptions =
-                        KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            imeAction = ImeAction.Done,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
-                    label = {
-                        if (descTextFieldState.text.length <= DESCRIPTION_STRING_LIMIT) {
-                            Text(
-                                text =
-                                    stringResource(
-                                        if (isEditSheet) Res.string.update_description
-                                        else Res.string.description
-                                    )
-                            )
-                        } else {
-                            Text(text = stringResource(Res.string.too_long))
-                        }
-                    },
-                    isError = descTextFieldState.text.length > DESCRIPTION_STRING_LIMIT,
-                )
-            }
-
-            // Week day picker
             Spacer(modifier = Modifier.height(4.dp))
+
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Card(
-                    shape =
-                        if (newHabit.days.isEmpty()) detachedItemShape() else leadingItemShape(),
-                    modifier = Modifier.animateContentSize(),
-                    colors =
-                        CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                        ),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(text = stringResource(Res.string.select_days))
-
-                        Row(
-                            horizontalArrangement =
-                                Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
-                        ) {
-                            DayOfWeek.entries.forEach { dayOfWeek ->
-                                FilledTonalToggleButton(
-                                    checked = newHabit.days.contains(dayOfWeek),
-                                    onCheckedChange = {
-                                        updateHabit(
-                                            newHabit.copy(
-                                                days =
-                                                    if (it) {
-                                                        newHabit.days + dayOfWeek
-                                                    } else {
-                                                        newHabit.days - dayOfWeek
-                                                    }
-                                            )
-                                        )
-                                    },
-                                    enabled =
-                                        !(newHabit.days.size == 1 &&
-                                            newHabit.days.contains(dayOfWeek)),
-                                    modifier = Modifier.weight(1f),
-                                    content = { Text(text = dayOfWeek.name.take(1)) },
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // habit type picker
-                if (!isEditSheet) {
-                    Card(
-                        shape = middleItemShape(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                    ) {
-                        ListSelect(
-                            title = stringResource(Res.string.habit_type),
-                            options = HabitType.entries.toList(),
-                            selected = currentHabitType,
-                            onSelectedChange = { currentHabitType = it },
-                            labelProvider = { Text(text = stringResource(it.toStringRes())) },
-                            modifier = Modifier.padding(16.dp),
-                        )
-                    }
-                }
-
-                // category picker
-                if (categories.isNotEmpty()) {
-                    Card(
-                        shape = middleItemShape(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                    ) {
-                        ListSelect(
-                            title = stringResource(Res.string.category),
-                            options = listOf<Long?>(null) + categories.map { it.id },
-                            selected = newHabit.categoryId,
-                            onSelectedChange = { updateHabit(newHabit.copy(categoryId = it)) },
-                            labelProvider = { id ->
-                                Text(
-                                    text =
-                                        categories.find { it.id == id }?.name
-                                            ?: stringResource(Res.string.no_category)
-                                )
-                            },
-                            modifier = Modifier.padding(16.dp),
-                        )
-                    }
-                }
-
-                // target value pickers
-                if (currentHabitType == HabitType.MEASURE_ABLE) {
-                    Card(
-                        shape = middleItemShape(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            OutlinedTextField(
-                                state = targetValueState,
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                shape = MaterialTheme.shapes.medium,
-                                keyboardOptions =
-                                    KeyboardOptions(
-                                        capitalization = KeyboardCapitalization.Sentences,
-                                        imeAction = ImeAction.Next,
-                                        keyboardType = KeyboardType.Number,
-                                    ),
-                                label = { Text(text = stringResource(Res.string.target_value)) },
-                                placeholder = { Text(text = "10") },
-                                modifier = Modifier.weight(1f),
-                                isError =
-                                    targetValueState.text.isNotBlank() &&
-                                        (targetValueState.text.toString().toDoubleOrNull()?.let {
-                                            it !in MIN_TARGET_VALUE..MAX_TARGET_VALUE
-                                        } ?: true),
-                            )
-
-                            OutlinedTextField(
-                                state = targetUnitState,
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                shape = MaterialTheme.shapes.medium,
-                                keyboardOptions =
-                                    KeyboardOptions(
-                                        capitalization = KeyboardCapitalization.Sentences,
-                                        imeAction = ImeAction.Done,
-                                        keyboardType = KeyboardType.Text,
-                                    ),
-                                label = {
-                                    if (targetUnitState.text.length <= UNIT_STRING_LIMIT) {
-                                        Text(text = stringResource(Res.string.target_unit))
-                                    } else {
-                                        Text(text = stringResource(Res.string.too_long))
-                                    }
-                                },
-                                placeholder = { Text(text = "Hours") },
-                                modifier = Modifier.weight(1f),
-                                isError = targetUnitState.text.length > UNIT_STRING_LIMIT,
-                            )
-                        }
-                    }
-                }
-
-                // reminder
-                ListItem(
-                    colors = listItemColors(),
-                    modifier =
-                        Modifier.clip(if (newHabit.reminder) middleItemShape() else endItemShape()),
-                    content = { Text(text = stringResource(Res.string.add_reminder)) },
-                    supportingContent = {
-                        Text(
-                            text = stringResource(Res.string.add_reminder_desc),
-                            maxLines = 1,
-                            modifier = Modifier.basicMarquee(),
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.alarm),
-                            contentDescription = "Alarm Icon",
-                        )
-                    },
-                    trailingContent = {
-                        ExpressiveSwitch(
-                            checked = newHabit.reminder,
-                            onCheckedChange = { checked ->
-                                if (checked) {
-                                    if (notificationPermission) {
-                                        updateHabit(newHabit.copy(reminder = true))
-                                    } else {
-                                        onRequestPermission()
-                                    }
-                                } else {
-                                    updateHabit(newHabit.copy(reminder = false))
-                                }
-                            },
-                        )
-                    },
+                HabitUpsertFields(
+                    newHabit = newHabit,
+                    categories = categories,
+                    updateHabit = updateHabit,
+                    isEditSheet = isEditSheet,
+                    currentHabitType = currentHabitType,
+                    onHabitTypeChange = { currentHabitType = it },
+                    targetValueState = targetValueState,
+                    targetUnitState = targetUnitState,
                 )
 
-                if (newHabit.reminder) {
-                    ListItem(
-                        colors = listItemColors(),
-                        modifier = Modifier.clip(endItemShape()),
-                        content = {
-                            Text(
-                                text = newHabit.time.time.toFormattedString(is24Hr = is24Hr),
-                                style =
-                                    MaterialTheme.typography.titleLarge.copy(
-                                        fontFamily = flexFontRounded()
-                                    ),
-                            )
-                        },
-                        trailingContent = {
-                            FilledTonalIconButton(onClick = { timePickerDialog = true }) {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.edit),
-                                    contentDescription = "Pick Time",
-                                )
-                            }
-                        },
-                    )
-                }
+                HabitReminderSection(
+                    newHabit = newHabit,
+                    updateHabit = updateHabit,
+                    is24Hr = is24Hr,
+                    notificationPermission = notificationPermission,
+                    onRequestPermission = onRequestPermission,
+                    onTimeClick = { timePickerDialog = true },
+                )
             }
 
-            // save button
             Button(
                 onClick = {
                     onUpsertHabit(

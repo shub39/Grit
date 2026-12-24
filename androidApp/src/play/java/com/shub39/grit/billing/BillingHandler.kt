@@ -30,7 +30,7 @@ import org.koin.core.annotation.Single
 
 @Single
 class BillingHandler : BillingHandler {
-    companion object {
+    companion {
         private const val ENTITLEMENT_PLUS = "Plus"
     }
 

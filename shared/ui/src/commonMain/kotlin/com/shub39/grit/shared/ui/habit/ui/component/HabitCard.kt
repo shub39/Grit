@@ -63,6 +63,8 @@ import com.kizitonwose.calendar.core.minusDays
 import com.kizitonwose.calendar.core.plusDays
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.habits.isMeasurable
+import com.shub39.grit.core.habits.statusByDate
 import com.shub39.grit.core.now
 import com.shub39.grit.core.toFormattedString
 import grit.shared.ui.generated.resources.*
@@ -72,7 +74,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.vectorResource
 
-/** Habit Card for list */
 @Composable
 fun HabitCard(
     habitWithAnalytics: HabitWithAnalytics,
@@ -91,7 +92,6 @@ fun HabitCard(
     val today = LocalDate.now()
     val canCompleteToday = today.dayOfWeek in habitWithAnalytics.habit.days
 
-    // animated colors
     val cardContent by
         animateColorAsState(
             targetValue =
@@ -102,8 +102,6 @@ fun HabitCard(
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "cardBackground",
         )
-    // Held as a State and read in the draw phase below, so the card surface colour never enters
-    // composition and does not recompose the card on every animation frame.
     val cardBackground =
         animateColorAsState(
             targetValue =
@@ -129,7 +127,6 @@ fun HabitCard(
     Card(
         colors =
             CardDefaults.outlinedCardColors(
-                // The container is painted in the draw phase instead of being handed to the card.
                 containerColor = Color.Transparent,
                 contentColor = cardContent,
             ),
@@ -137,7 +134,7 @@ fun HabitCard(
             onInsertStatus(
                 habitWithAnalytics.habit,
                 today,
-                habitWithAnalytics.statusByDate[today]?.value ?: 0.0,
+                habitWithAnalytics.statusByDate()[today]?.value ?: 0.0,
             )
         },
         enabled = canCompleteToday,
@@ -145,8 +142,6 @@ fun HabitCard(
         modifier =
             modifier
                 .drawBehind {
-                    // The shape is filled directly instead of using `Modifier.clip`, so the card
-                    // does not gain an extra graphics layer in the scrolling list.
                     drawPath(
                         path =
                             Path().apply {
@@ -256,7 +251,7 @@ fun HabitCard(
                 contentPadding = PaddingValues(8.dp),
                 state = weekState,
                 dayContent = { weekDay ->
-                    val done = habitWithAnalytics.statusByDate[weekDay.date]
+                    val done = habitWithAnalytics.statusByDate()[weekDay.date]
                     val validDay =
                         weekDay.date <= today &&
                             weekDay.date.dayOfWeek in habitWithAnalytics.habit.days
@@ -265,7 +260,7 @@ fun HabitCard(
                         if (done != null) {
                             colorScheme.primary.copy(
                                 alpha =
-                                    if (habitWithAnalytics.habit.isMeasurable) {
+                                    if (habitWithAnalytics.habit.isMeasurable()) {
                                         (done.value / habitWithAnalytics.habit.targetValue)
                                             .toFloat()
                                             .coerceIn(0f, 1f)
@@ -274,7 +269,7 @@ fun HabitCard(
                         } else colorScheme.surface
                     val contentColor =
                         if (done != null) {
-                            if (!habitWithAnalytics.habit.isMeasurable) colorScheme.onPrimary
+                            if (!habitWithAnalytics.habit.isMeasurable()) colorScheme.onPrimary
                             else {
                                 val progress =
                                     (done.value / habitWithAnalytics.habit.targetValue)
@@ -291,13 +286,13 @@ fun HabitCard(
                                 .then(
                                     if (done != null) {
                                         val donePrevious =
-                                            habitWithAnalytics.statusByDate.containsKey(
-                                                weekDay.date.minusDays(1)
-                                            )
+                                            habitWithAnalytics
+                                                .statusByDate()
+                                                .containsKey(weekDay.date.minusDays(1))
                                         val doneAfter =
-                                            habitWithAnalytics.statusByDate.containsKey(
-                                                weekDay.date.plusDays(1)
-                                            )
+                                            habitWithAnalytics
+                                                .statusByDate()
+                                                .containsKey(weekDay.date.plusDays(1))
                                         val shape =
                                             when {
                                                 donePrevious && doneAfter ->

@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,15 +51,15 @@ import com.kizitonwose.calendar.compose.heatmapcalendar.rememberHeatMapCalendarS
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getGridMinWidth
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
-import com.shub39.grit.shared.ui.components.LazierGrid
+import com.shub39.grit.shared.ui.components.pageContentPadding
+import com.shub39.grit.shared.ui.getGridMinWidth
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.filterByCategory
 import com.shub39.grit.shared.ui.habit.ui.component.stats.HabitHeatMap
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeekDayBreakdown
+import com.shub39.grit.shared.ui.isWidthExpanded
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import grit.shared.ui.generated.resources.*
@@ -69,6 +70,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun OverallAnalytics(
+    modifier: Modifier = Modifier,
     state: HabitState,
     onAction: (HabitsAction) -> Unit,
     onNavigateBack: () -> Unit,
@@ -76,8 +78,6 @@ fun OverallAnalytics(
     onNavigateToCalendarHeatMap: () -> Unit,
     showNavigateBack: Boolean = true,
     isUserSubscribed: Boolean,
-    modifier: Modifier = Modifier,
-    // Screenshot seam: lets a caller open the page scrolled to a card it wants to show.
     gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
@@ -156,11 +156,11 @@ fun OverallAnalytics(
         },
     ) { padding ->
         val maxWidth = windowSizeClass.getGridMinWidth()
-        LazierGrid(
+        LazyVerticalStaggeredGrid(
             modifier = Modifier.fillMaxSize(),
             state = gridState,
             columns = StaggeredGridCells.Adaptive(minSize = maxWidth),
-            contentPadding = padding,
+            contentPadding = pageContentPadding(padding),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalItemSpacing = 16.dp,
         ) {

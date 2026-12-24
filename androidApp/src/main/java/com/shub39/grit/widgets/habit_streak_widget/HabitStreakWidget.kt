@@ -79,7 +79,7 @@ import org.koin.core.component.get
 /** Habit streak widget, shows current and best streak of a habit */
 class HabitStreakWidget : GlanceAppWidget(), KoinComponent {
 
-    companion object {
+    companion {
         private val habitIdKey = longPreferencesKey("habit_id")
     }
 

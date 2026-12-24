@@ -31,6 +31,7 @@ import com.shub39.grit.R
 import com.shub39.grit.core.GritLogger
 import com.shub39.grit.core.data.GritIntentReceiver
 import com.shub39.grit.core.habits.Habit
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.interfaces.AppNotificationManager
 import com.shub39.grit.core.interfaces.IntentActions
 import com.shub39.grit.core.tasks.SubTask
@@ -39,7 +40,7 @@ import org.koin.core.annotation.Single
 
 @Single(binds = [AppNotificationManager::class])
 class GritNotificationManager(private val context: Context) : AppNotificationManager {
-    companion object {
+    companion {
         const val KEY_HABIT_INPUT = "key_habit_input"
         private const val TAG = "NotificationManager"
         private const val HABIT_NOTIF_ID_OFFSET = 0
@@ -79,7 +80,7 @@ class GritNotificationManager(private val context: Context) : AppNotificationMan
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
 
-        if (habit.isMeasurable) {
+        if (habit.isMeasurable()) {
             val remoteInput =
                 RemoteInput.Builder(KEY_HABIT_INPUT)
                     .setLabel("Enter amount (${habit.targetUnit})")

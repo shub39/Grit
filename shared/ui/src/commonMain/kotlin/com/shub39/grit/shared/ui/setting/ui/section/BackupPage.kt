@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
@@ -42,10 +43,10 @@ import com.shub39.grit.core.settings.backup.RestoreState
 import com.shub39.grit.core.theme.AppTheme
 import com.shub39.grit.core.theme.Theme
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
-import com.shub39.grit.shared.ui.components.LazierColumn
 import com.shub39.grit.shared.ui.components.endItemShape
 import com.shub39.grit.shared.ui.components.leadingItemShape
 import com.shub39.grit.shared.ui.components.listItemColors
+import com.shub39.grit.shared.ui.components.pageContentPadding
 import com.shub39.grit.shared.ui.setting.SettingsAction
 import com.shub39.grit.shared.ui.setting.SettingsState
 import com.shub39.grit.shared.ui.theme.GritTheme
@@ -82,7 +83,10 @@ fun BackupPage(
             )
         },
     ) { padding ->
-        LazierColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = pageContentPadding(padding),
+        ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Column(modifier = Modifier.clip(leadingItemShape())) {

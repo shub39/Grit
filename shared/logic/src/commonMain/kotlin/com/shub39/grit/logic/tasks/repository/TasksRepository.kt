@@ -17,7 +17,6 @@
 package com.shub39.grit.logic.tasks.repository
 
 import com.shub39.grit.core.interfaces.AppNotificationManager
-import com.shub39.grit.core.ioDispatcher
 import com.shub39.grit.core.tasks.Category
 import com.shub39.grit.core.tasks.SubTask
 import com.shub39.grit.core.tasks.Task
@@ -32,6 +31,7 @@ import com.shub39.grit.logic.tasks.toSubTask
 import com.shub39.grit.logic.tasks.toSubTaskEntity
 import com.shub39.grit.logic.tasks.toTask
 import com.shub39.grit.logic.tasks.toTaskEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -50,19 +50,19 @@ class TasksRepository(
         tasksDao
             .getTasksFlow()
             .map { entities -> entities.map { it.toTask() }.sortedBy { it.index } }
-            .flowOn(ioDispatcher)
+            .flowOn(Dispatchers.IO)
 
     val categoriesFlow =
         categoryDao
             .getCategoriesFlow()
             .map { entities -> entities.map { it.toCategory() }.sortedBy { it.index } }
-            .flowOn(ioDispatcher)
+            .flowOn(Dispatchers.IO)
 
     val subTasksFlow =
         subTaskDao
             .getSubTasksFlow()
             .map { entities -> entities.map { it.toSubTask() }.sortedBy { it.index } }
-            .flowOn(ioDispatcher)
+            .flowOn(Dispatchers.IO)
 
     override fun getTasksFlow(): Flow<Map<Category, List<TaskWithSubTasks>>> {
         return combine(tasksFlow, categoriesFlow, subTasksFlow) { tasks, categories, subTasks ->
@@ -80,7 +80,7 @@ class TasksRepository(
     }
 
     override fun getCompletedTasksFlow(): Flow<List<Task>> {
-        return tasksFlow.map { tasks -> tasks.filter { it.status } }.flowOn(ioDispatcher)
+        return tasksFlow.map { tasks -> tasks.filter { it.status } }.flowOn(Dispatchers.IO)
     }
 
     override suspend fun getTasks(): List<Task> {
@@ -95,7 +95,7 @@ class TasksRepository(
         return if (subTask.id == 0L) {
             subTaskDao.upsertSubTask(subTask.toSubTaskEntity())
         } else {
-            subTaskDao.upsertSubTask(subTask.toSubTaskEntity())
+            val _ = subTaskDao.upsertSubTask(subTask.toSubTaskEntity())
             if (subTask.status) {
                 notificationManager.cancelNotification(subTask)
             }
@@ -128,7 +128,7 @@ class TasksRepository(
         return if (task.id == 0L) {
             tasksDao.upsertTask(task.toTaskEntity())
         } else {
-            tasksDao.upsertTask(task.toTaskEntity())
+            val _ = tasksDao.upsertTask(task.toTaskEntity())
             if (task.status) {
                 notificationManager.cancelNotification(task)
             }

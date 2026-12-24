@@ -31,14 +31,12 @@ data class SettingsState(
     val changelog: Changelog = emptyList(),
     val currentVersion: String? = null,
     val backupState: BackupState = BackupState(),
-
-    // datastore
     val theme: Theme = Theme(),
     val is24Hr: Boolean = false,
     val reorderTasks: Boolean = false,
     val startOfTheWeek: DayOfWeek = DayOfWeek.MONDAY,
     val pauseNotifications: Boolean = false,
-    val startingPage: Sections = Sections.Tasks,
+    val startingPage: Sections = Sections.TASKS,
     val isBiometricLockOn: Boolean? = null,
     val isBiometricLockAvailable: Boolean = false,
 )

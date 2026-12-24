@@ -27,26 +27,21 @@ plugins {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
-        optIn.add(
-            "androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi"
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes",
+        )
+        optIn.addAll(
+            "ExperimentalStdlibApi",
+            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+            "androidx.compose.material3.ExperimentalMaterial3Api",
         )
     }
 
     jvm()
-
-    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
-        target.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-            binaryOption("bundleId", "com.shub39.grit.shared")
-            export(projects.shared.core)
-            export(projects.shared.logic)
-        }
-    }
 
     android {
         namespace = "com.shub39.grit.shared.ui"

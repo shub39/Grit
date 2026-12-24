@@ -65,6 +65,7 @@ import com.shub39.grit.core.habits.HabitRepo
 import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.habits.HabitStatusHandler
 import com.shub39.grit.core.habits.isCompletedToday
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.now
 import com.shub39.grit.widgets.WidgetSize
 import com.shub39.grit.widgets.common.ListSlot
@@ -203,7 +204,7 @@ private fun Content(
     val size = LocalSize.current
     val isWide = size.width >= WidgetSize.Width4
     val allHabits = sections.flatMap { it.habits }
-    val completedCount = allHabits.count { it.first.isCompletedToday(it.second) }
+    val completedCount = allHabits.count { it.second.isCompletedToday() }
 
     Column(
         modifier =
@@ -287,7 +288,7 @@ private fun HabitItem(
     isWide: Boolean,
     onToggleHabit: (Habit) -> Unit,
 ) {
-    val completed = habit.isCompletedToday(status)
+    val completed = status.isCompletedToday()
     val containerColor =
         if (completed) GlanceTheme.colors.tertiaryContainer
         else GlanceTheme.colors.secondaryContainer
@@ -339,7 +340,7 @@ private fun HabitItem(
             }
         }
 
-        if (isWide && habit.isMeasurable) {
+        if (isWide && habit.isMeasurable()) {
             Text(
                 text =
                     "${formatValue(status?.value ?: 0.0)}/${formatValue(habit.targetValue)}" +

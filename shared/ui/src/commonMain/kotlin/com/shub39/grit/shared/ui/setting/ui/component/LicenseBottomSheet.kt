@@ -40,10 +40,9 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getDialogMaxHeight
 import com.shub39.grit.shared.ui.components.GritBottomSheet
+import com.shub39.grit.shared.ui.getDialogMaxHeight
 
-// yeeted from nsh07/Tomato
 @Composable
 fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Unit) {
     val typography = MaterialTheme.typography
@@ -352,7 +351,7 @@ fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Un
         )
     }
 
-    GritBottomSheet(onDismissRequest = onDismissRequest, padding = 0.dp) {
+    GritBottomSheet(modifier = modifier, onDismissRequest = onDismissRequest, padding = 0.dp) {
         LazyColumn(
             modifier =
                 Modifier.clip(shapes.large)

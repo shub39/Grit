@@ -43,10 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
-import com.shub39.grit.shared.ui.components.LazierDefaults
+import com.shub39.grit.shared.ui.components.pageNavBarClearance
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction
+import com.shub39.grit.shared.ui.isWidthExpanded
 import grit.shared.ui.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -66,10 +66,7 @@ fun HabitListFABs(
 
     Row(
         modifier =
-            modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(bottom = LazierDefaults.navBarClearance()),
+            modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = pageNavBarClearance()),
         horizontalArrangement = if (isExpanded) Arrangement.Start else Arrangement.End,
         verticalAlignment = Alignment.Bottom,
     ) {

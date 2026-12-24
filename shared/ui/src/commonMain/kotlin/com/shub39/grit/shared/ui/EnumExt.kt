@@ -37,7 +37,6 @@ fun AppTheme.toDisplayString(): StringResource {
     }
 }
 
-/** Used in UI Buttons */
 fun Fonts.toDisplayString(): String {
     return when (this) {
         POPPINS -> "Poppins"
@@ -51,7 +50,6 @@ fun Fonts.toDisplayString(): String {
     }
 }
 
-/** Enum to [FontResource] used internally */
 fun Fonts.toFontRes(): FontResource? {
     return when (this) {
         POPPINS -> Res.font.poppins_regular
@@ -95,7 +93,6 @@ fun calendarMapStreakShape(
 ): Shape {
     if (streakPosition == StreakPosition.ISOLATED) return CircleShape
 
-    // Calculate left-side corners (topStart, bottomStart)
     val leftRadius =
         when {
             streakPosition == StreakPosition.START -> 20.dp
@@ -103,7 +100,6 @@ fun calendarMapStreakShape(
             else -> 0.dp
         }
 
-    // Calculate right-side corners (topEnd, bottomEnd)
     val rightRadius =
         when {
             streakPosition == StreakPosition.END -> 20.dp
@@ -126,7 +122,6 @@ fun heatMapStreakShape(
 ): Shape {
     if (streakPosition == StreakPosition.ISOLATED) return CircleShape
 
-    // Calculate top-side corners (topStart, topEnd)
     val topRadius =
         when {
             streakPosition == StreakPosition.START -> 20.dp
@@ -134,7 +129,6 @@ fun heatMapStreakShape(
             else -> 0.dp
         }
 
-    // Calculate bottom-side corners (bottomStart, bottomEnd)
     val bottomRadius =
         when {
             streakPosition == StreakPosition.END -> 20.dp

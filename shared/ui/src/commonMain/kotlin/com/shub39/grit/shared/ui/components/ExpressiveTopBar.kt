@@ -37,45 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import com.shub39.grit.shared.ui.LocalProgressiveBlurEnabled
-import com.shub39.grit.shared.ui.progressiveBlurPossible
 
-/** Layout of an [ExpressiveTopBar]. */
 enum class ExpressiveTopBarStyle {
-    /** Single row, fixed height. Used by utility screens. */
-    CenterAligned,
-
-    /**
-     * Two rows with a large title that collapses into a smaller one while the content scrolls. Used
-     * by the top level screens together with a [TopAppBarScrollBehavior].
-     */
-    LargeFlexible,
+    CENTER_ALIGNED,
+    LARGE_FLEXIBLE,
 }
 
-/**
- * The single top bar used by every screen.
- *
- * The bar itself is transparent, so content scrolls underneath it and is faded into the surface by
- * a vertical gradient. Optional [bottomContent] (for example a filter row) is attached to the bar
- * so it stays pinned without introducing a second piece of chrome.
- *
- * @param subtitle optional second line.
- * @param bottomContent optional content rendered directly under the bar, inside the same gradient
- *   and therefore part of the same pinned chrome.
- * @param titleAlignment horizontal alignment of the title and subtitle. Defaults to
- *   [Alignment.Start], pass [Alignment.CenterHorizontally] to centre the title instead.
- * @param style layout of the bar. Only [ExpressiveTopBarStyle.LargeFlexible] supports collapsing to
- *   a smaller title, so it is the only style that should be given a [scrollBehavior]. On expanded
- *   windows the large layout wastes vertical space, so it falls back to the collapsed bar.
- * @param expandedHeight maximum height of the bar. Leave unspecified to use the Material default
- *   for the chosen [style] and [subtitle].
- * @param maxWidth when set, the bar and its gradient are capped to this width and centred, which
- *   keeps it aligned with a content column that is itself width capped (for example with
- *   `ContentMaxWidth`).
- * @param scrollBehavior when provided, the bar collapses while the content scrolls. The host screen
- *   is responsible for applying `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)`
- *   above this bar.
- */
 @Composable
 fun ExpressiveTopBar(
     title: @Composable (() -> Unit),
@@ -85,7 +52,7 @@ fun ExpressiveTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: (@Composable () -> Unit)? = null,
     titleAlignment: Alignment.Horizontal? = null,
-    style: ExpressiveTopBarStyle = ExpressiveTopBarStyle.CenterAligned,
+    style: ExpressiveTopBarStyle = ExpressiveTopBarStyle.CENTER_ALIGNED,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     expandedHeight: Dp = Dp.Unspecified,
     maxWidth: Dp? = null,
@@ -94,7 +61,7 @@ fun ExpressiveTopBar(
 ) {
     val alignment = titleAlignment ?: Alignment.Start
 
-    val useLargeBar = style == ExpressiveTopBarStyle.LargeFlexible
+    val useLargeBar = style == ExpressiveTopBarStyle.LARGE_FLEXIBLE
     val barModifier =
         if (maxWidth == null) {
             modifier.background(brush = expressiveTopBarGradient())
@@ -157,30 +124,13 @@ fun ExpressiveTopBar(
 @Composable
 private fun expressiveTopBarGradient(): Brush {
     val surface = colorScheme.surface
-    val useProgressiveBlur = progressiveBlurPossible() && LocalProgressiveBlurEnabled.current
 
-    // Building a gradient allocates the brush together with its colour and stop arrays. Caching it
-    // keeps the instance stable, so the background modifier node is not rewritten on every
-    // recomposition of the bar (which happens on every scroll offset change of the large title).
-    return remember(surface, useProgressiveBlur) {
-        if (useProgressiveBlur) {
-            // Content is faded out by the progressive blur, so the gradient only has to blend the
-            // bar into the page.
-            Brush.verticalGradient(
-                0f to surface,
-                0.5f to surface.copy(0.7f),
-                0.8f to surface.copy(0.5f),
-                1f to surface.copy(0f),
-            )
-        } else {
-            // Without the blur the gradient is the only thing keeping the scrolling content from
-            // colliding with the top bar, so it stays opaque for longer.
-            Brush.verticalGradient(
-                0f to surface,
-                0.35f to surface.copy(0.98f),
-                0.7f to surface.copy(0.9f),
-                1f to Color.Transparent,
-            )
-        }
+    return remember(surface) {
+        Brush.verticalGradient(
+            0f to surface,
+            0.35f to surface.copy(0.98f),
+            0.7f to surface.copy(0.9f),
+            1f to Color.Transparent,
+        )
     }
 }

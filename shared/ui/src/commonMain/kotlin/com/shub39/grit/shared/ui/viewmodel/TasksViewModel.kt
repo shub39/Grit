@@ -49,7 +49,7 @@ class TasksViewModel(
     @Provided private val statusHandler: TasksStatusHandler,
 ) : ViewModel() {
 
-    companion object {
+    companion {
         private const val REORDER_DELAY = 200L
     }
 

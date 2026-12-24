@@ -24,9 +24,9 @@ import com.shub39.grit.core.habits.HabitStatus
 import com.shub39.grit.core.habits.HabitWithAnalytics
 import com.shub39.grit.core.habits.OverallAnalytics
 import com.shub39.grit.core.habits.isCompletedToday
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.interfaces.AppNotificationManager
 import com.shub39.grit.core.interfaces.SettingsDatastore
-import com.shub39.grit.core.ioDispatcher
 import com.shub39.grit.core.now
 import com.shub39.grit.logic.habits.database.HabitCategoryDao
 import com.shub39.grit.logic.habits.database.HabitStatusDao
@@ -67,24 +67,24 @@ class HabitRepository(
         habitDao
             .getAllHabitsFlow()
             .map { habits -> habits.map { it.toHabit() }.sortedBy { it.index } }
-            .flowOn(ioDispatcher)
+            .flowOn(Dispatchers.IO)
 
     private val habitStatuses =
         habitStatusDao
             .getAllHabitStatuses()
             .map { habitStatuses -> habitStatuses.map { it.toHabitStatus() } }
-            .flowOn(ioDispatcher)
+            .flowOn(Dispatchers.IO)
 
     private val habitCategories =
         categoryDao
             .getCategoriesFlow()
             .map { categories -> categories.map { it.toHabitCategory() }.sortedBy { it.index } }
-            .flowOn(ioDispatcher)
+            .flowOn(Dispatchers.IO)
 
     private val firstDayOfWeek = MutableStateFlow(DayOfWeek.MONDAY)
 
     init {
-        CoroutineScope(ioDispatcher).launch {
+        CoroutineScope(Dispatchers.IO).launch {
             datastore.getStartOfTheWeekPref().onEach { firstDayOfWeek.update { it } }.launchIn(this)
         }
     }
@@ -93,7 +93,7 @@ class HabitRepository(
         return if (habit.id == 0L) {
             habitDao.upsertHabit(habit.toHabitEntity())
         } else {
-            habitDao.upsertHabit(habit.toHabitEntity())
+            val _ = habitDao.upsertHabit(habit.toHabitEntity())
             habit.id
         }
     }
@@ -134,7 +134,7 @@ class HabitRepository(
                             countCurrentStreak(dates = dates, eligibleWeekdays = habit.days),
                         bestStreak = countBestStreak(dates = dates, eligibleWeekdays = habit.days),
                         weeklyComparisonData =
-                            if (habit.isMeasurable) {
+                            if (habit.isMeasurable()) {
                                 prepareMeasurableLineChartData(
                                     firstDay = firstDayOfWeek.value,
                                     habitStatuses = habitStatusesForHabit,
@@ -146,7 +146,7 @@ class HabitRepository(
                                 )
                             },
                         weekDayFrequencyData =
-                            if (habit.isMeasurable) {
+                            if (habit.isMeasurable()) {
                                 prepareMeasurableWeekDayData(habitStatuses = habitStatusesForHabit)
                             } else {
                                 prepareWeekDayFrequencyData(dates = dates)
@@ -168,7 +168,7 @@ class HabitRepository(
                             statusFlow.firstOrNull {
                                 it.habitId == habit.id && it.date == LocalDate.now()
                             }
-                        habit.isCompletedToday(statusForToday)
+                        statusForToday.isCompletedToday()
                     }
                     .map { it.id }
                     .toSet()
@@ -250,8 +250,6 @@ class HabitRepository(
     }
 
     override suspend fun insertHabitStatus(habitStatus: HabitStatus) {
-        // A habit has at most one status per day, replace any previous value instead of duplicating
-        // it
         habitStatusDao.deleteStatus(habitStatus.habitId, habitStatus.date)
         habitStatusDao.insertHabitStatus(habitStatus.toHabitStatusEntity())
 

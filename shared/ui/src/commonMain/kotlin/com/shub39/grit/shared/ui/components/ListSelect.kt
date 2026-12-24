@@ -55,19 +55,6 @@ import grit.shared.ui.generated.resources.check
 import grit.shared.ui.generated.resources.edit
 import org.jetbrains.compose.resources.painterResource
 
-/**
- * A composable that displays a title and a list of options as toggleable buttons, allowing the user
- * to select one option from the list. It's laid out in a FlowRow to accommodate a variable number
- * of options.
- *
- * @param T The type of the options in the list.
- * @param title The title text to be displayed above the selection options.
- * @param options A list of all available options of type [T] to be displayed.
- * @param selected The currently selected option of type [T].
- * @param onSelectedChange A callback that is invoked when a new option is selected.
- * @param labelProvider A composable lambda that defines how to display the label for each option.
- *   It receives an option of type [T] and is expected to render its UI representation.
- */
 @Composable
 fun <T> ListSelect(
     title: String?,

@@ -47,7 +47,7 @@ import com.shub39.grit.core.now
 import com.shub39.grit.core.toFormattedString
 import com.shub39.grit.shared.ui.GritPreviewWrapper
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getStatCardMaxWidth
+import com.shub39.grit.shared.ui.getStatCardMaxWidth
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import grit.shared.ui.generated.resources.*
 import kotlin.math.roundToInt
@@ -55,14 +55,6 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-/**
- * Component to display overview stats of a habit
- *
- * @param consistency consistency of the habit displayed as a percentage
- * @param startDate date the habit was created
- * @param bestStreak longest consecutive days habit was completed
- * @param currentStreak current streak of completions
- */
 @Composable
 fun StartStats(
     consistency: Float,
@@ -79,7 +71,6 @@ fun StartStats(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // consistency
         Box(contentAlignment = Alignment.Center) {
             CircularProgressIndicator(
                 progress = { consistency },
@@ -108,9 +99,7 @@ fun StartStats(
             }
         }
 
-        // stats
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            // start date
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
@@ -164,7 +153,6 @@ fun StartStats(
                 }
             }
 
-            // best streak
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
@@ -216,7 +204,6 @@ fun StartStats(
                 }
             }
 
-            // current streak
             Row(
                 modifier =
                     Modifier.fillMaxWidth()
@@ -225,8 +212,6 @@ fun StartStats(
                             color = MaterialTheme.colorScheme.surfaceContainer,
                         )
             ) {
-                // Held as a State and read in the draw phase: the animated value never enters
-                // composition, so the streak row is not recomposed on every animation frame.
                 val fraction =
                     animateFloatAsState(
                         targetValue = (currentStreak.toFloat() / bestStreak).coerceIn(0f, 1f),
@@ -239,9 +224,6 @@ fun StartStats(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
                             .drawBehind {
-                                // The gradient was a solid band up to `fraction` followed by a hard
-                                // stop, so a plain rect of the same width is pixel identical and
-                                // allocates no Brush per frame.
                                 drawRect(
                                     color = progressColor,
                                     size = Size(size.width * fraction.value, size.height),

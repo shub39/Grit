@@ -24,7 +24,8 @@ import com.shub39.grit.core.tasks.SubTask
 import com.shub39.grit.core.tasks.Task
 import com.shub39.grit.logic.core.Converters
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
@@ -34,7 +35,13 @@ fun Habit.toHabitSchema(): HabitSchema {
         title = title,
         description = description,
         index = index,
-        time = time.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+        time =
+            time
+                .toInstant(
+                    TimeZoneContext.System.currentTimeZone(),
+                    TransitionHandler.USE_OFFSET_BEFORE,
+                )
+                .toEpochMilliseconds(),
         days = Converters.dayOfWeekToString(days),
         reminder = reminder,
         targetValue = targetValue,
@@ -49,7 +56,9 @@ fun HabitSchema.toHabit(): Habit {
         title = title,
         description = description,
         index = index,
-        time = Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault()),
+        time =
+            Instant.fromEpochMilliseconds(time)
+                .toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
         days = Converters.dayOfWeekFromString(days),
         reminder = reminder,
         targetValue = targetValue,

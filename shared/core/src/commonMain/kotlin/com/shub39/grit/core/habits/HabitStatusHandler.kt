@@ -41,7 +41,7 @@ class HabitStatusHandler(private val repo: HabitRepo) {
             HabitStatus(
                 habitId = habit.id,
                 date = date,
-                value = if (habit.isMeasurable) habit.targetValue else 1.0,
+                value = if (habit.isMeasurable()) habit.targetValue else 1.0,
             )
         )
     }

@@ -22,6 +22,7 @@ import com.shub39.grit.core.habits.MeasurableTargets
 import com.shub39.grit.core.habits.Target
 import com.shub39.grit.core.habits.WeekDayFrequencyData
 import com.shub39.grit.core.habits.WeeklyComparisonData
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.now
 import kotlin.math.roundToInt
 import kotlinx.datetime.DatePeriod
@@ -126,7 +127,7 @@ fun prepareLineChartData(
                     (it.date.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7
                 it.date.minus(daysFromFirstDay, DateTimeUnit.DAY)
             }
-            .mapValues { (_, habitStatuses) -> habitStatuses.size }
+            .mapValues { [_, habitStatuses] -> habitStatuses.size }
 
     val values =
         (0..totalWeeks).map { i ->
@@ -163,7 +164,7 @@ fun prepareMeasurableLineChartData(
                     (it.date.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + 7) % 7
                 it.date.minus(daysFromFirstDay, DateTimeUnit.DAY)
             }
-            .mapValues { (_, habitStatuses) -> habitStatuses.sumOf { it.value } }
+            .mapValues { [_, habitStatuses] -> habitStatuses.sumOf { it.value } }
 
     val values =
         (0..totalWeeks).map { i ->
@@ -188,7 +189,7 @@ fun prepareMeasurableWeekDayData(habitStatuses: List<HabitStatus>): WeekDayFrequ
     val daySum =
         habitStatuses
             .groupBy { it.date.dayOfWeek }
-            .mapValues { (_, statuses) -> statuses.sumOf { it.value }.roundToInt() }
+            .mapValues { [_, statuses] -> statuses.sumOf { it.value }.roundToInt() }
 
     return DayOfWeek.entries.associate { dayOfWeek ->
         val weekName = DayOfWeekNames.ENGLISH_ABBREVIATED.names[dayOfWeek.isoDayNumber - 1]
@@ -242,7 +243,7 @@ fun calculateMeasurableTargets(
     statuses: List<HabitStatus>,
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
 ): MeasurableTargets {
-    if (!habit.isMeasurable) return emptyMeasurableTargets()
+    if (!habit.isMeasurable()) return emptyMeasurableTargets()
 
     val today = LocalDate.now()
     val statusMap = statuses.associateBy { it.date }

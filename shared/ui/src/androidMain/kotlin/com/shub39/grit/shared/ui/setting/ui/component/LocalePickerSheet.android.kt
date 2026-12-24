@@ -51,7 +51,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private data class AppLocale(val locale: Locale, val name: String)
 
-// yeeted from nsh07/Tomato
 @Composable
 actual fun LocalePickerSheet(onDismissRequest: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current

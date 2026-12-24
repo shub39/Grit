@@ -38,11 +38,10 @@ import com.github.skydoves.colorpicker.compose.BrightnessSlider
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getColorPickerSize
+import com.shub39.grit.shared.ui.getColorPickerSize
 import grit.shared.ui.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
-// Color picker used app wide
 @Composable
 fun ColorPickerDialog(initialColor: Color, onSelect: (Color) -> Unit, onDismiss: () -> Unit) {
     val controller = rememberColorPickerController()

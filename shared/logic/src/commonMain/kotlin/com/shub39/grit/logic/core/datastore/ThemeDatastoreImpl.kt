@@ -26,14 +26,13 @@ import com.shub39.grit.core.interfaces.ThemeDatastore
 import com.shub39.grit.core.theme.AppTheme
 import com.shub39.grit.core.theme.Fonts
 import com.shub39.grit.core.theme.PaletteStyle
-import com.shub39.grit.core.theme.defaultProgressiveBlurEnabled
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.Single
 
 @Single(binds = [ThemeDatastore::class])
 class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeDatastore {
-    companion object {
+    companion {
         /** Opaque white, matches `Color.White.toArgb()`. */
         private const val DEFAULT_SEED_COLOR: Int = 0xFFFFFFFF.toInt()
 
@@ -43,7 +42,6 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
         private val paletteKey = stringPreferencesKey("palette")
         private val materialYouKey = booleanPreferencesKey("material_you")
         private val fontPrefKey = stringPreferencesKey("font")
-        private val progressiveBlurKey = booleanPreferencesKey("progressive_blur")
     }
 
     override suspend fun resetAppTheme() {
@@ -53,7 +51,6 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
             settings[paletteKey] = PaletteStyle.TONALSPOT.name
             settings[materialYouKey] = false
             settings[fontPrefKey] = Fonts.GOOGLE_SANS.name
-            settings.remove(progressiveBlurKey)
         }
     }
 
@@ -110,12 +107,5 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
 
     override suspend fun setFontPref(font: Fonts) {
         datastore.edit { prefs -> prefs[fontPrefKey] = font.name }
-    }
-
-    override fun getProgressiveBlurFlow(): Flow<Boolean> =
-        datastore.data.map { prefs -> prefs[progressiveBlurKey] ?: defaultProgressiveBlurEnabled() }
-
-    override suspend fun setProgressiveBlur(pref: Boolean) {
-        datastore.edit { prefs -> prefs[progressiveBlurKey] = pref }
     }
 }

@@ -31,7 +31,7 @@ import org.koin.core.annotation.Single
 @Single(binds = [SettingsDatastore::class])
 class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : SettingsDatastore {
 
-    companion object {
+    companion {
         private val startOfWeekKey = stringPreferencesKey("start_of_week")
         private val startingSectionKey = stringPreferencesKey("starting_page")
         private val is24HrKey = booleanPreferencesKey("is_24Hr")
@@ -53,8 +53,16 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
 
     override fun getStartingSectionPref(): Flow<Sections> =
         datastore.data.map { pref ->
-            val page = pref[startingSectionKey] ?: Sections.Tasks.name
-            return@map Sections.valueOf(page)
+            try {
+                val style = pref[startingSectionKey] ?: Sections.TASKS.name
+                return@map Sections.valueOf(style)
+            } catch (_: Exception) {
+                return@map if (pref[startingSectionKey]?.contains("Task", true) == true) {
+                    Sections.TASKS
+                } else {
+                    Sections.HABITS
+                }
+            }
         }
 
     override suspend fun setStartingPage(page: Sections) {

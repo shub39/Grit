@@ -51,21 +51,21 @@ import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.CalendarType
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.habits.isMeasurable
+import com.shub39.grit.core.habits.statusByDate
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
-import com.shub39.grit.shared.ui.components.LazierBlur
-import com.shub39.grit.shared.ui.components.LazierDefaults
-import com.shub39.grit.shared.ui.components.LazierDefaults.lazierEdgeBlur
 import com.shub39.grit.shared.ui.components.ListSelect
 import com.shub39.grit.shared.ui.components.PageFill
+import com.shub39.grit.shared.ui.components.pageContentPadding
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.daysStartingFrom
 import com.shub39.grit.shared.ui.habit.ui.component.CalendarMonthHeader
 import com.shub39.grit.shared.ui.habit.ui.component.HabitStatusDialog
 import com.shub39.grit.shared.ui.habit.ui.component.MonthlyCalendarDayContent
 import com.shub39.grit.shared.ui.habit.ui.component.YearlyCalendarDayContent
+import com.shub39.grit.shared.ui.isWidthExpanded
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import com.shub39.grit.shared.ui.toStringRes
@@ -86,7 +86,6 @@ fun Calendar(
     onDateClick: (Habit, LocalDate, Double?) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    // Screenshot seam: the calendar starts on the month or the year view.
     initialType: CalendarType = CalendarType.MONTH,
 ) {
     var showInsertStatusDialog by remember { mutableStateOf<ShowInsertStatus?>(null) }
@@ -94,7 +93,7 @@ fun Calendar(
 
     val currentHabit =
         state.habitsWithAnalytics.find { it.habit.id == state.analyticsHabitId } ?: return
-    val isMeasurable = currentHabit.habit.isMeasurable
+    val isMeasurable = currentHabit.habit.isMeasurable()
     val windowSizeClass = LocalWindowSizeClass.current
     val today = LocalDate.now()
     val edgeWeeks = listOf(state.startingDay, daysStartingFrom(state.startingDay).last())
@@ -212,11 +211,8 @@ private fun YearlyCalendar(
             )
 
         VerticalYearCalendar(
-            modifier =
-                Modifier.padding(horizontal = 8.dp)
-                    .widthIn(max = ContentMaxWidth)
-                    .lazierEdgeBlur(LazierBlur.Top),
-            contentPadding = LazierDefaults.contentPaddingWith(contentPadding),
+            modifier = Modifier.padding(horizontal = 8.dp).widthIn(max = ContentMaxWidth),
+            contentPadding = pageContentPadding(contentPadding),
             monthHorizontalSpacing = 4.dp,
             monthVerticalSpacing = 4.dp,
             state = calendarState,
@@ -250,9 +246,9 @@ private fun YearlyCalendar(
                 if (day.date.yearMonth <= today.yearMonth) {
                     YearlyCalendarDayContent(
                         targetValue = currentHabit.habit.targetValue,
-                        isMeasurable = currentHabit.habit.isMeasurable,
+                        isMeasurable = currentHabit.habit.isMeasurable(),
                         day = day,
-                        statusByDate = currentHabit.statusByDate,
+                        statusByDate = currentHabit.statusByDate(),
                         today = today,
                         habitDays = currentHabit.habit.days,
                         edgeWeeks = edgeWeeks,
@@ -283,20 +279,17 @@ private fun MonthlyCalendar(
             )
 
         VerticalCalendar(
-            modifier =
-                Modifier.padding(horizontal = 16.dp)
-                    .widthIn(max = ContentMaxWidth)
-                    .lazierEdgeBlur(LazierBlur.Top),
-            contentPadding = LazierDefaults.contentPaddingWith(contentPadding),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = ContentMaxWidth),
+            contentPadding = pageContentPadding(contentPadding),
             state = calendarState,
             reverseLayout = true,
             monthHeader = { calendarMonth -> CalendarMonthHeader(calendarMonth = calendarMonth) },
             dayContent = { day ->
                 MonthlyCalendarDayContent(
                     targetValue = currentHabit.habit.targetValue,
-                    isMeasurable = currentHabit.habit.isMeasurable,
+                    isMeasurable = currentHabit.habit.isMeasurable(),
                     day = day,
-                    statusByDate = currentHabit.statusByDate,
+                    statusByDate = currentHabit.statusByDate(),
                     today = today,
                     habitDays = currentHabit.habit.days,
                     edgeWeeks = edgeWeeks,

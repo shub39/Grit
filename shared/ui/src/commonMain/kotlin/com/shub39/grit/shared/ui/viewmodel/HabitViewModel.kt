@@ -73,7 +73,6 @@ class HabitViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HabitState())
 
-    // handles actions from habit page
     fun onAction(action: HabitsAction) {
         viewModelScope.launch {
             when (action) {
@@ -159,7 +158,7 @@ class HabitViewModel(
                 }
 
                 is ReorderHabitCategories -> {
-                    action.mapping.forEach { (index, category) ->
+                    action.mapping.forEach { [index, category] ->
                         repo.upsertHabitCategory(category.copy(index = index))
                     }
                 }

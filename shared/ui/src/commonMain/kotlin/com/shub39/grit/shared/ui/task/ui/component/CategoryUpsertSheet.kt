@@ -58,11 +58,12 @@ import grit.shared.ui.generated.resources.*
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun CategoryUpsertSheet(
-    isEditSheet: Boolean = false,
     modifier: Modifier = Modifier,
+    isEditSheet: Boolean = false,
     category: Category,
     onDismiss: () -> Unit,
     onUpsertCategory: (Category) -> Unit,
@@ -84,7 +85,7 @@ fun CategoryUpsertSheet(
         val focusRequester = remember { FocusRequester() }
 
         LaunchedEffect(Unit) {
-            delay(400)
+            delay(400.milliseconds)
             focusRequester.requestFocus()
             keyboardController?.show()
         }

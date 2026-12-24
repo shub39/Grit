@@ -75,7 +75,7 @@ import org.koin.core.component.get
 
 class HabitWeekChartWidget : GlanceAppWidget(), KoinComponent {
 
-    companion object {
+    companion {
         private val habitIdKey = longPreferencesKey("habit_id")
     }
 

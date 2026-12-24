@@ -16,15 +16,9 @@
  */
 package com.shub39.grit.shared.ui.habit
 
-/**
- * Filter for the habits list. [Today] and [All] are virtual and always pinned to the front of the
- * selector, followed by the user defined [Category] entries.
- */
 sealed interface HabitFilter {
-    /** habits scheduled for today (today's day of week is in the habit's days) */
     data object Today : HabitFilter
 
-    /** every habit */
     data object All : HabitFilter
 
     data class Category(val categoryId: Long) : HabitFilter

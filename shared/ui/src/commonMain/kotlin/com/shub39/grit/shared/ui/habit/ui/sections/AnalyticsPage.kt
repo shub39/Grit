@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
@@ -59,12 +60,12 @@ import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.WeeklyTimePeriod
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
-import com.shub39.grit.shared.ui.WindowSize.Companion.getGridMinWidth
-import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.GritDialog
-import com.shub39.grit.shared.ui.components.LazierGrid
+import com.shub39.grit.shared.ui.components.pageContentPadding
+import com.shub39.grit.shared.ui.getGridMinWidth
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction
 import com.shub39.grit.shared.ui.habit.ui.component.HabitStatusDialog
@@ -75,6 +76,7 @@ import com.shub39.grit.shared.ui.habit.ui.component.stats.Targets
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeekDayBreakdown
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeeklyActivity
 import com.shub39.grit.shared.ui.habit.ui.component.stats.WeeklyHeatMap
+import com.shub39.grit.shared.ui.isWidthExpanded
 import com.shub39.grit.shared.ui.theme.flexFontEmphasis
 import com.shub39.grit.shared.ui.theme.flexFontRounded
 import grit.shared.ui.generated.resources.*
@@ -94,9 +96,7 @@ fun AnalyticsPage(
     onNavigateToCalendar: () -> Unit,
     isUserSubscribed: Boolean,
     modifier: Modifier = Modifier,
-    // Screenshot seam: lets a caller open the page scrolled to a card it wants to show.
     gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
-    // Screenshot seam: the period the weekly chart starts on.
     weeklyTimePeriod: WeeklyTimePeriod = WeeklyTimePeriod.MONTHS_2,
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
@@ -192,11 +192,11 @@ fun AnalyticsPage(
         },
     ) { padding ->
         val maxWidth = windowSizeClass.getGridMinWidth()
-        LazierGrid(
+        LazyVerticalStaggeredGrid(
             modifier = Modifier.fillMaxSize(),
             state = gridState,
             columns = StaggeredGridCells.Adaptive(minSize = maxWidth),
-            contentPadding = padding,
+            contentPadding = pageContentPadding(padding),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalItemSpacing = 16.dp,
         ) {
@@ -211,13 +211,13 @@ fun AnalyticsPage(
 
             item {
                 WeeklyHeatMap(
-                    isMeasurable = currentHabit.habit.isMeasurable,
+                    isMeasurable = currentHabit.habit.isMeasurable(),
                     targetValue = currentHabit.habit.targetValue,
                     heatMapState = heatMapState,
                     statuses = currentHabit.statuses,
                     days = currentHabit.habit.days,
                     onDateClick = { date, value ->
-                        if (currentHabit.habit.isMeasurable) {
+                        if (currentHabit.habit.isMeasurable()) {
                             insertStatusDialog =
                                 InsertMeasuredHabitsStatus(date = date, value = value)
                         } else {
@@ -230,7 +230,7 @@ fun AnalyticsPage(
             item {
                 CalendarMap(
                     canSeeContent = isUserSubscribed,
-                    isMeasurable = currentHabit.habit.isMeasurable,
+                    isMeasurable = currentHabit.habit.isMeasurable(),
                     targetValue = currentHabit.habit.targetValue,
                     calendarState = calendarState,
                     onNavigateToPaywall = onNavigateToPaywall,
@@ -238,7 +238,7 @@ fun AnalyticsPage(
                     days = currentHabit.habit.days,
                     onNavigateToCalendar = onNavigateToCalendar,
                     onDateClick = { date, value ->
-                        if (currentHabit.habit.isMeasurable) {
+                        if (currentHabit.habit.isMeasurable()) {
                             insertStatusDialog = InsertMeasuredHabitsStatus(date, value)
                         } else {
                             onAction(HabitsAction.InsertStatus(currentHabit.habit, date))
@@ -247,7 +247,7 @@ fun AnalyticsPage(
                 )
             }
 
-            if (currentHabit.habit.isMeasurable) {
+            if (currentHabit.habit.isMeasurable()) {
                 item {
                     Targets(
                         days = currentHabit.habit.days,
@@ -276,7 +276,6 @@ fun AnalyticsPage(
         }
     }
 
-    // delete dialog
     if (deleteDialog) {
         GritDialog(onDismissRequest = { deleteDialog = false }) {
             Column {
@@ -349,7 +348,6 @@ fun AnalyticsPage(
         )
     }
 
-    // insert measured habit status dialog
     insertStatusDialog?.let { dialog ->
         HabitStatusDialog(
             modifier = Modifier,

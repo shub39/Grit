@@ -18,9 +18,5 @@ package com.shub39.grit.core.habits
 
 import kotlinx.serialization.Serializable
 
-/**
- * Habit Category, mirrors [com.shub39.grit.core.tasks.Category]. The [color] value is sourced from
- * the shared [com.shub39.grit.core.tasks.CategoryColors] palette.
- */
 @Serializable
 data class HabitCategory(val id: Long = 0, val name: String, val index: Int = 0, val color: String)

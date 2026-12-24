@@ -48,5 +48,3 @@ dependencyResolutionManagement {
 include(":androidApp", ":desktopApp")
 
 include(":shared:ui", ":shared:core", ":shared:logic")
-
-include(":tools:screenshots")
