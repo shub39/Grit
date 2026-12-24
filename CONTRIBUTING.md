@@ -12,9 +12,9 @@ Thank you for your interest in contributing to Grit! appreciate your support.
    description.
 
 ## Pull Request Guidelines
-*   Ensure your code follows the existing style and conventions.
-*   Write clear and concise commit messages.
-*   Make sure your changes are well-tested.
+* Ensure your code follows the existing style and conventions.
+* Write clear and concise commit messages.
+* Make sure your changes are well-tested.
 
 I'll review your pull request as soon as possible. Thank you for your contribution!
 
