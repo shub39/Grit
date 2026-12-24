@@ -39,7 +39,7 @@ class ChangelogManagerImpl : ChangelogManager {
         CoroutineScope(Dispatchers.IO).launch { getChangelogs() }
     }
 
-    private suspend fun getChangelogs() {
+    private fun getChangelogs() {
         try {
             val json = Json.decodeFromString<Changelog>(ChangelogData.JSON)
             _changelogs.update { json }
