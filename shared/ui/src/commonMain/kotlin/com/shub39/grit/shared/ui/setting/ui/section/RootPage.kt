@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
@@ -53,13 +54,13 @@ import com.shub39.grit.shared.ui.LocalBiometricAuth
 import com.shub39.grit.shared.ui.components.ExpressiveSwitch
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.ExpressiveTopBarStyle
-import com.shub39.grit.shared.ui.components.LazierColumn
 import com.shub39.grit.shared.ui.components.PageFill
 import com.shub39.grit.shared.ui.components.detachedItemShape
 import com.shub39.grit.shared.ui.components.endItemShape
 import com.shub39.grit.shared.ui.components.leadingItemShape
 import com.shub39.grit.shared.ui.components.listItemColors
 import com.shub39.grit.shared.ui.components.middleItemShape
+import com.shub39.grit.shared.ui.components.pageContentPadding
 import com.shub39.grit.shared.ui.setting.SettingsAction
 import com.shub39.grit.shared.ui.setting.SettingsState
 import com.shub39.grit.shared.ui.setting.ui.component.LocalePickerSheet
@@ -70,7 +71,6 @@ import kotlinx.datetime.DayOfWeek
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-/** Root settings page all roads start from here */
 @Composable
 fun RootPage(
     modifier: Modifier = Modifier,
@@ -89,16 +89,11 @@ fun RootPage(
     val scope = rememberCoroutineScope()
 
     val listState = rememberLazyListState()
-    // The bar stays inert when the settings list is too short to scroll, and the
-    // `ScrollableState` overload avoids the legacy behaviour that adds the scroll delta twice.
     val scrollBehavior =
         TopAppBarDefaults.enterAlwaysScrollBehavior(
             scrollableState = listState,
             canScroll = { listState.canScrollForward || listState.canScrollBackward },
         )
-    // `canScroll` turns the behaviour completely inert for a short list, so a bar that was already
-    // collapsed when the list shrank below the viewport would never expand again. Collected
-    // through snapshotFlow so the screen body does not read scroll state in composition.
     LaunchedEffect(scrollBehavior) {
         snapshotFlow { listState.canScrollForward || listState.canScrollBackward }
             .collect { canScrollNow -> if (!canScrollNow) scrollBehavior.state.heightOffset = 0f }
@@ -114,20 +109,19 @@ fun RootPage(
                         fontFamily = flexFontEmphasis(),
                     )
                 },
-                style = ExpressiveTopBarStyle.LargeFlexible,
+                style = ExpressiveTopBarStyle.LARGE_FLEXIBLE,
                 scrollBehavior = scrollBehavior,
                 maxWidth = ContentMaxWidth,
             )
         },
     ) { padding ->
         PageFill {
-            LazierColumn(
+            LazyColumn(
                 modifier = Modifier.fillMaxHeight().widthIn(max = ContentMaxWidth),
                 state = listState,
-                contentPadding = padding,
+                contentPadding = pageContentPadding(padding),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Grit Plus
                 item {
                     ListItem(
                         content = { Text(text = stringResource(Res.string.grit_plus)) },
@@ -151,7 +145,6 @@ fun RootPage(
                     )
                 }
 
-                // General settings
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         ListItem(
@@ -281,7 +274,6 @@ fun RootPage(
                     }
                 }
 
-                // look and feel customizations
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         ListItem(
@@ -332,7 +324,6 @@ fun RootPage(
                     }
                 }
 
-                // Changelogs
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         ListItem(
@@ -380,7 +371,6 @@ fun RootPage(
                     }
                 }
 
-                // language picker
                 languagePicker(onClick = { showLocalePicker = true })
             }
         }

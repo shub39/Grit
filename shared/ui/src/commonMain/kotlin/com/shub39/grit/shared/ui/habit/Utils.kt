@@ -17,11 +17,19 @@
 package com.shub39.grit.shared.ui.habit
 
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.now
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 
-/** Habits scoped to [categoryId] (null = all habits). */
 fun List<HabitWithAnalytics>.filterByCategory(categoryId: Long?): List<HabitWithAnalytics> =
     if (categoryId == null) this else filter { it.habit.categoryId == categoryId }
+
+fun List<HabitWithAnalytics>.filterBy(habitFilter: HabitFilter): List<HabitWithAnalytics> =
+    when (habitFilter) {
+        HabitFilter.All -> this
+        HabitFilter.Today -> filter { LocalDate.now().dayOfWeek in it.habit.days }
+        is HabitFilter.Category -> filter { it.habit.categoryId == habitFilter.categoryId }
+    }
 
 fun daysStartingFrom(start: DayOfWeek): Set<DayOfWeek> {
     val allDays = DayOfWeek.entries

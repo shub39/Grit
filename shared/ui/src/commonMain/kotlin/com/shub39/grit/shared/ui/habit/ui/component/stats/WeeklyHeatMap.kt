@@ -67,14 +67,6 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Weekly Boolean heatmap of completed days, highlighting streaks
- *
- * @param heatMapState created HeatMapState
- * @param days set of eligible [DayOfWeek]
- * @param statuses list of [com.shub39.grit.core.habits.HabitStatus]
- * @param onDateClick callback when a day is clicked
- */
 @Composable
 fun WeeklyHeatMap(
     isMeasurable: Boolean,
@@ -87,7 +79,6 @@ fun WeeklyHeatMap(
 ) {
     val today = LocalDate.now()
     val scope = rememberCoroutineScope()
-    // Indexed once per status change instead of scanned for every cell of the heat map.
     val statusByDate = remember(statuses) { statuses.associateBy { it.date } }
 
     val edgeWeeks =

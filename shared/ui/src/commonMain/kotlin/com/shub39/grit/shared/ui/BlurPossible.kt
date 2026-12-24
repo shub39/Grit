@@ -16,11 +16,4 @@
  */
 package com.shub39.grit.shared.ui
 
-import androidx.compose.runtime.staticCompositionLocalOf
-
-/** is Blur possible on this platform? */
 expect fun blurPossible(): Boolean
-
-expect fun progressiveBlurPossible(): Boolean
-
-val LocalProgressiveBlurEnabled = staticCompositionLocalOf { false }

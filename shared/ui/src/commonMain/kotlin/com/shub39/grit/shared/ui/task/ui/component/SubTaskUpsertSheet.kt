@@ -174,9 +174,6 @@ fun SubTaskUpsertSheetContent(
                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = flexFontEmphasis()),
             )
 
-            // A plain scrollable Column: the sheet holds three fixed rows, so there is nothing for
-            // a
-            // lazy layout to recycle.
             Column(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -70,14 +70,12 @@ import kotlin.random.Random
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Height the bars are scaled against, the tallest one reaches it. */
 private val BarMaxHeight = 200.dp
 
 @Composable
 fun WeeklyActivity(
     lineChartData: List<Double>,
     modifier: Modifier = Modifier,
-    // Screenshot seam: the period the chart starts on, the toggle still owns it afterwards.
     initialTimePeriod: WeeklyTimePeriod = WeeklyTimePeriod.MONTHS_2,
 ) {
     var selectedTimePeriod by rememberSaveable { mutableStateOf(initialTimePeriod) }
@@ -88,8 +86,6 @@ fun WeeklyActivity(
                 .takeIf { it.any { value -> value != 0.0 } }
                 ?.maxOrNull()
         }
-    // Kept as a State and read in the layout phase of the bars, so growing the chart does not
-    // recompose the 52 bars on every frame.
     val animatedMax =
         animateFloatAsState(targetValue = max?.toFloat() ?: 1f, label = "WeeklyActivityMax")
 

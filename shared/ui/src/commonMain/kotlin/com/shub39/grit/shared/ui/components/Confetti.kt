@@ -43,27 +43,16 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/** Presets used by [Confetti]. */
 enum class ConfettiPreset {
-    /** Short shower of confetti falling from the top edge. */
-    Burst,
-
-    /** Full page celebration, used when everything for the day is done. */
-    Celebration,
+    BURST,
+    CELEBRATION,
 }
 
-/**
- * Holds the currently playing [ConfettiPreset], if any.
- *
- * The confetti view is only composed while a burst is playing, since the underlying animation loop
- * never stops on its own.
- */
 @Stable
 class ConfettiState internal constructor(internal val kitState: ConfettiKitState) {
     internal var preset: ConfettiPreset? by mutableStateOf(null)
         private set
 
-    /** Plays [preset], restarting it if a burst is already running. */
     fun show(preset: ConfettiPreset) {
         this.preset = preset
         kitState.reset()
@@ -81,12 +70,6 @@ fun rememberConfettiState(): ConfettiState {
     return remember(kitState) { ConfettiState(kitState) }
 }
 
-/**
- * Draws confetti over the content it is composed with, while [state] has an active burst.
- *
- * Meant to be the last child of a [androidx.compose.foundation.layout.Box] so the particles are
- * drawn above the screen content. It doesn't consume any pointer input.
- */
 @Composable
 fun Confetti(state: ConfettiState, modifier: Modifier = Modifier) {
     val preset = state.preset ?: return
@@ -102,20 +85,6 @@ fun Confetti(state: ConfettiState, modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Celebrates completions on top of the caller's content.
- *
- * A short [ConfettiPreset.Burst] is played whenever an item gets completed, and a
- * [ConfettiPreset.Celebration] when the completion also finishes everything in [relevantIds].
- * Un-completions and the first load of the data never trigger anything.
- *
- * @param completedIds ids of the items that are currently completed.
- * @param relevantIds ids that have to be completed for the celebration, for example the habits that
- *   are due today. Both are sets so the callers can hand over their own collections without making
- *   a defensive copy on every recomposition.
- * @param isLoaded false while the real data is still loading, keeps the first emission as the
- *   baseline instead of firing a burst for it.
- */
 @Composable
 fun CompletionConfetti(
     completedIds: Set<Long>,
@@ -132,15 +101,14 @@ fun CompletionConfetti(
         val previous = previousCompletedIds
         previousCompletedIds = completedIds
 
-        // first loaded emission is the baseline, and the delta has to be positive
         if (previous == null) return@LaunchedEffect
         if ((completedIds - previous).isEmpty()) return@LaunchedEffect
 
         confetti.show(
             if (relevantIds.isNotEmpty() && relevantIds.all { it in completedIds }) {
-                ConfettiPreset.Celebration
+                ConfettiPreset.CELEBRATION
             } else {
-                ConfettiPreset.Burst
+                ConfettiPreset.BURST
             }
         )
     }
@@ -163,11 +131,6 @@ private fun confettiColors(): List<Int> {
     }
 }
 
-/**
- * Particle shapes, mixing the classic confetti pieces with the Material expressive shapes.
- *
- * Kept stable with [remember] since the library relies on referential equality for shapes.
- */
 @Composable
 private fun confettiShapes(): List<Shape> {
     val materialShapes =
@@ -186,7 +149,7 @@ private fun confettiShapes(): List<Shape> {
 
 private fun ConfettiPreset.parties(colors: List<Int>, shapes: List<Shape>): List<Party> =
     when (this) {
-        ConfettiPreset.Burst ->
+        ConfettiPreset.BURST ->
             listOf(
                 topRain(
                     colors = colors,
@@ -196,7 +159,7 @@ private fun ConfettiPreset.parties(colors: List<Int>, shapes: List<Shape>): List
                 )
             )
 
-        ConfettiPreset.Celebration ->
+        ConfettiPreset.CELEBRATION ->
             listOf(
                 sideCannon(
                     colors = colors,
@@ -212,7 +175,6 @@ private fun ConfettiPreset.parties(colors: List<Int>, shapes: List<Shape>): List
                     x = 1.0,
                     emitter = Emitter(duration = 1.seconds).perSecond(120),
                 ),
-                // explosion from the middle
                 Party(
                     speed = 0f,
                     maxSpeed = 30f,
@@ -223,7 +185,6 @@ private fun ConfettiPreset.parties(colors: List<Int>, shapes: List<Shape>): List
                     timeToLive = 2500,
                     emitter = Emitter(duration = 200.milliseconds).max(120),
                 ),
-                // rain from the top edge
                 topRain(
                     colors = colors,
                     shapes = shapes,

@@ -128,8 +128,6 @@ class SettingsViewModel(
                 is ChangeBiometricLock -> settingsDatastore.setBiometricPref(action.pref)
 
                 is ChangeReorderTasks -> settingsDatastore.setTaskReorderPref(action.pref)
-
-                is ChangeProgressiveBlur -> {}
             }
         }
     }

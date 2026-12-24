@@ -82,13 +82,11 @@ import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.GritBottomSheet
-import com.shub39.grit.shared.ui.components.LazierBlur
-import com.shub39.grit.shared.ui.components.LazierDefaults
-import com.shub39.grit.shared.ui.components.LazierDefaults.lazierEdgeBlur
 import com.shub39.grit.shared.ui.components.LocalDateSaver
 import com.shub39.grit.shared.ui.components.PageFill
 import com.shub39.grit.shared.ui.components.endItemShape
 import com.shub39.grit.shared.ui.components.leadingItemShape
+import com.shub39.grit.shared.ui.components.pageContentPadding
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.filterByCategory
 import com.shub39.grit.shared.ui.habit.ui.component.CalendarMonthHeader
@@ -124,9 +122,6 @@ fun CalendarHeatMap(
         var selectedDay: LocalDate? by
             rememberSaveable(stateSaver = LocalDateSaver) { mutableStateOf(null) }
 
-        // One animator for the expanded day cell. Animating the corner radius inside every cell
-        // means
-        // one animator, and one recomposing scope, per day of the year.
         val expansion = remember { Animatable(0f) }
         val expansionSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
@@ -308,9 +303,8 @@ private fun YearlyMap(
         modifier =
             modifier
                 .padding(horizontal = 8.dp)
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .lazierEdgeBlur(LazierBlur.Top),
-        contentPadding = LazierDefaults.contentPaddingWith(contentPadding),
+                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+        contentPadding = pageContentPadding(contentPadding),
         state = calendarState,
         monthVerticalSpacing = 4.dp,
         monthHorizontalSpacing = 4.dp,
@@ -383,11 +377,10 @@ private fun MonthlyMap(
         modifier =
             modifier
                 .padding(horizontal = 8.dp)
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .lazierEdgeBlur(LazierBlur.Top),
+                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
         state = calendarState,
         monthHeader = { calendarMonth -> CalendarMonthHeader(calendarMonth = calendarMonth) },
-        contentPadding = LazierDefaults.contentPaddingWith(contentPadding),
+        contentPadding = pageContentPadding(contentPadding),
         reverseLayout = true,
         dayContent = { day ->
             if (day.date > today || day.position != DayPosition.MonthDate) return@VerticalCalendar
@@ -434,7 +427,6 @@ private fun MonthlyMap(
     )
 }
 
-/** Fill of a heat map cell for `count` completed habits out of [totalHabits]. */
 private fun ColorScheme.heatMapColor(count: Int?, totalHabits: Int): Color =
     when (count) {
         0 -> surfaceContainerHighest
@@ -442,13 +434,6 @@ private fun ColorScheme.heatMapColor(count: Int?, totalHabits: Int): Color =
         else -> primary.copy(alpha = (count.toFloat() / totalHabits).coerceIn(0f, 1f))
     }
 
-/**
- * Draws the background of a heat map cell, rounding its corners into a circle while it is the
- * selected one.
- *
- * [expansion] is read in the draw phase, so growing the selected cell redraws it instead of
- * recomposing the calendar.
- */
 private fun Modifier.heatMapCell(
     isSelected: Boolean,
     expansion: Animatable<Float, AnimationVector1D>,

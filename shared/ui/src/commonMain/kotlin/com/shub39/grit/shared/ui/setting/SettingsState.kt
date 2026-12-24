@@ -31,8 +31,6 @@ data class SettingsState(
     val changelog: Changelog = emptyList(),
     val currentVersion: String? = null,
     val backupState: BackupState = BackupState(),
-
-    // datastore
     val theme: Theme = Theme(),
     val is24Hr: Boolean = false,
     val reorderTasks: Boolean = false,

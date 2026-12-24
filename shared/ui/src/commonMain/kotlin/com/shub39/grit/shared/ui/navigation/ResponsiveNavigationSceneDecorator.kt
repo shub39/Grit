@@ -140,13 +140,6 @@ class ResponsiveNavigationSceneDecoratorStrategy<T : Any>(
     }
 }
 
-/**
- * A modifier that caches the measured size of the component and optionally reuses it. For example,
- * this can be used to maintain the size of an element that contains moveable content.
- *
- * @param useCachedSize If true, the modifier will use the previously measured and cached size (if
- *   available) instead of the current size. If false, it measures normally and caches the new size.
- */
 private fun Modifier.cacheSize(useCachedSize: Boolean): Modifier =
     this.then(CacheSizeElement(useCachedSize))
 

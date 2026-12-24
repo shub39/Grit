@@ -20,13 +20,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
-/** Max width for single column content (settings, forms) so text lines stay readable. */
 val ContentMaxWidth: Dp = 700.dp
 
 enum class WindowSize {
     COMPACT,
     MEDIUM,
-    EXPANDED;
+    EXPANDED,
 }
 
 fun WindowSizeClass.getWidthSize(): WindowSize {
@@ -61,7 +60,6 @@ fun WindowSizeClass.isWidthMedium(): Boolean = getWidthSize() == MEDIUM
 
 fun WindowSizeClass.isHeightMedium(): Boolean = getHeightSize() == MEDIUM
 
-/** Max width of bottom sheets so they don't stretch across wide windows. */
 fun WindowSizeClass.getSheetMaxWidth(): Dp =
     when (getWidthSize()) {
         COMPACT -> 480.dp
@@ -69,7 +67,6 @@ fun WindowSizeClass.getSheetMaxWidth(): Dp =
         EXPANDED -> 700.dp
     }
 
-/** Max height for dialogs and sheets so they don't fill a short window edge to edge. */
 fun WindowSizeClass.getDialogMaxHeight(): Dp =
     when (getHeightSize()) {
         COMPACT -> 560.dp
@@ -77,7 +74,6 @@ fun WindowSizeClass.getDialogMaxHeight(): Dp =
         EXPANDED -> 720.dp
     }
 
-/** Minimum width of a single item in the adaptive stats grid. */
 fun WindowSizeClass.getGridMinWidth(): Dp =
     when (getWidthSize()) {
         COMPACT -> 320.dp
@@ -85,7 +81,6 @@ fun WindowSizeClass.getGridMinWidth(): Dp =
         EXPANDED -> 440.dp
     }
 
-/** Max width of a single stat card so its row content stays readable. */
 fun WindowSizeClass.getStatCardMaxWidth(): Dp =
     when (getWidthSize()) {
         COMPACT -> 280.dp
@@ -93,7 +88,6 @@ fun WindowSizeClass.getStatCardMaxWidth(): Dp =
         EXPANDED -> 340.dp
     }
 
-/** Max height of the charts inside analytics cards. */
 fun WindowSizeClass.getChartMaxHeight(): Dp =
     when (getHeightSize()) {
         COMPACT -> 300.dp
@@ -101,7 +95,6 @@ fun WindowSizeClass.getChartMaxHeight(): Dp =
         EXPANDED -> 440.dp
     }
 
-/** Height of previews shown inside sheets. */
 fun WindowSizeClass.getPreviewHeight(): Dp =
     when (getHeightSize()) {
         COMPACT -> 220.dp
@@ -109,7 +102,6 @@ fun WindowSizeClass.getPreviewHeight(): Dp =
         EXPANDED -> 320.dp
     }
 
-/** Edge length of the color picker inside the color picker dialog. */
 fun WindowSizeClass.getColorPickerSize(): Dp =
     when (getWidthSize()) {
         COMPACT -> 280.dp

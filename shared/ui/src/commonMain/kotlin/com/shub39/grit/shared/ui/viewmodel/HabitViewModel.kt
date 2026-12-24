@@ -73,7 +73,6 @@ class HabitViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HabitState())
 
-    // handles actions from habit page
     fun onAction(action: HabitsAction) {
         viewModelScope.launch {
             when (action) {

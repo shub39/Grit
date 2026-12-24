@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
@@ -63,7 +64,7 @@ import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.components.ExpressiveTopBar
 import com.shub39.grit.shared.ui.components.GritDialog
-import com.shub39.grit.shared.ui.components.LazierGrid
+import com.shub39.grit.shared.ui.components.pageContentPadding
 import com.shub39.grit.shared.ui.getGridMinWidth
 import com.shub39.grit.shared.ui.habit.HabitState
 import com.shub39.grit.shared.ui.habit.HabitsAction
@@ -95,9 +96,7 @@ fun AnalyticsPage(
     onNavigateToCalendar: () -> Unit,
     isUserSubscribed: Boolean,
     modifier: Modifier = Modifier,
-    // Screenshot seam: lets a caller open the page scrolled to a card it wants to show.
     gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
-    // Screenshot seam: the period the weekly chart starts on.
     weeklyTimePeriod: WeeklyTimePeriod = WeeklyTimePeriod.MONTHS_2,
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
@@ -193,11 +192,11 @@ fun AnalyticsPage(
         },
     ) { padding ->
         val maxWidth = windowSizeClass.getGridMinWidth()
-        LazierGrid(
+        LazyVerticalStaggeredGrid(
             modifier = Modifier.fillMaxSize(),
             state = gridState,
             columns = StaggeredGridCells.Adaptive(minSize = maxWidth),
-            contentPadding = padding,
+            contentPadding = pageContentPadding(padding),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalItemSpacing = 16.dp,
         ) {
@@ -277,7 +276,6 @@ fun AnalyticsPage(
         }
     }
 
-    // delete dialog
     if (deleteDialog) {
         GritDialog(onDismissRequest = { deleteDialog = false }) {
             Column {
@@ -350,7 +348,6 @@ fun AnalyticsPage(
         )
     }
 
-    // insert measured habit status dialog
     insertStatusDialog?.let { dialog ->
         HabitStatusDialog(
             modifier = Modifier,

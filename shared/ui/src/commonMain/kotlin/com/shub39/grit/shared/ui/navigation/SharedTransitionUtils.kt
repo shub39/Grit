@@ -29,20 +29,10 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 
-/**
- * Whether shared element and shared bounds transitions are enabled for the current destination.
- *
- * Multi-pane scenes compose more than one pane at the same time, which would register the same
- * shared key twice within a single target state. Those scenes opt out by providing `false`.
- */
 val LocalSharedTransitionsEnabled = compositionLocalOf { true }
 
 private const val BOUND_DURATION_MILLIS = 500
 
-/**
- * Bounds transform used by every shared transition in the app. It mirrors the 500ms timing of the
- * navigation transitions in [horizontalTransitionMetadata] and friends.
- */
 val gritBoundsTransform: BoundsTransform = BoundsTransform { initialBounds, targetBounds ->
     keyframes {
         durationMillis = BOUND_DURATION_MILLIS
@@ -91,10 +81,6 @@ fun Modifier.gritSharedBounds(
     }
 }
 
-/**
- * Checks the flag before touching [LocalNavAnimatedContentScope], whose default throws because it
- * is only available inside a `NavDisplay`.
- */
 @Composable
 private fun sharedTransitionsAvailable(): Boolean =
     LocalSharedTransitionsEnabled.current && LocalSharedTransitionScope.current != null

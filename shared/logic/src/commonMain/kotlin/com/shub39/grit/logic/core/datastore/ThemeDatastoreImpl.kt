@@ -42,7 +42,6 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
         private val paletteKey = stringPreferencesKey("palette")
         private val materialYouKey = booleanPreferencesKey("material_you")
         private val fontPrefKey = stringPreferencesKey("font")
-        private val progressiveBlurKey = booleanPreferencesKey("progressive_blur")
     }
 
     override suspend fun resetAppTheme() {
@@ -52,7 +51,6 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
             settings[paletteKey] = PaletteStyle.TONALSPOT.name
             settings[materialYouKey] = false
             settings[fontPrefKey] = Fonts.GOOGLE_SANS.name
-            settings.remove(progressiveBlurKey)
         }
     }
 

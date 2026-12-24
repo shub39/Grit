@@ -103,8 +103,6 @@ fun TaskCard(
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "cardContent",
         )
-    // Held as a State and read in the draw phase, so the animated surface colour never enters
-    // composition and does not recompose the card on every animation frame.
     val cardContainer =
         animateColorAsState(
             targetValue =

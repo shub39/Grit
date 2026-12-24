@@ -20,11 +20,6 @@ import com.shub39.grit.core.tasks.Category
 import com.shub39.grit.core.tasks.Task
 import com.shub39.grit.core.tasks.TaskWithSubTasks
 
-/**
- * Deliberately left without `@Immutable`: it holds the task map and the completed task list, so
- * marking it stable would make Compose compare those collections element by element on every pass
- * over the task screens. Unstable parameters are compared with `===` instead, which is O(1).
- */
 data class TaskState(
     val tasks: Map<Category, List<TaskWithSubTasks>> = emptyMap(),
     val currentCategory: Category? = null,

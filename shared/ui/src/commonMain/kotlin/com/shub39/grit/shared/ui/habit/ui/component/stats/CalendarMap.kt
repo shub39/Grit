@@ -50,14 +50,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Boolean Calendar highlighting completed days and streaks
- *
- * @param canSeeContent is user subbed?
- * @param calendarState calendar state object
- * @param statuses list of [com.shub39.grit.core.habits.HabitStatus]
- * @param days set of [DayOfWeek]
- */
 @Composable
 fun CalendarMap(
     canSeeContent: Boolean,
@@ -73,7 +65,6 @@ fun CalendarMap(
 ) {
     val today = LocalDate.now()
     val scope = rememberCoroutineScope()
-    // Indexed once per status change instead of scanned for every cell of the month.
     val statusByDate = remember(statuses) { statuses.associateBy { it.date } }
 
     val edgeWeeks =

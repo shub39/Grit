@@ -43,7 +43,6 @@ import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.components.GritBottomSheet
 import com.shub39.grit.shared.ui.getDialogMaxHeight
 
-// yeeted from nsh07/Tomato
 @Composable
 fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Unit) {
     val typography = MaterialTheme.typography

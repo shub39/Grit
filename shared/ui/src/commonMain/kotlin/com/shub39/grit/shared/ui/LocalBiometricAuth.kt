@@ -19,13 +19,6 @@ package com.shub39.grit.shared.ui
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/**
- * Suspending biometric authenticator supplied by the platform host.
- *
- * Returns `true` when the user is authenticated, and also when the platform has no biometrics to
- * offer. Hosts without biometric support (desktop, previews) can rely on the default and never
- * provide a value.
- */
 val LocalBiometricAuth: ProvidableCompositionLocal<suspend () -> Boolean> =
     staticCompositionLocalOf {
         { true }

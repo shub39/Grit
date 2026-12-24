@@ -166,9 +166,6 @@ fun TaskUpsertSheetContent(
             )
         }
 
-        // A plain scrollable Column: the sheet holds four fixed rows, so there is nothing for a
-        // lazy
-        // layout to recycle.
         Column(
             modifier =
                 Modifier.fillMaxWidth()

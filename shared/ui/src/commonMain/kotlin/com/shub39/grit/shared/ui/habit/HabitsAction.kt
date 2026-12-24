@@ -20,33 +20,23 @@ import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitCategory
 import kotlinx.datetime.LocalDate
 
-/**
- * Represents the set of user actions or events that can occur on the Habits screen. This sealed
- * interface is used to pass events from the UI to the ViewModel for processing.
- */
 sealed interface HabitsAction {
-    /** toggling the compact view mode for the habits list. */
     data class OnToggleCompactView(val pref: Boolean) : HabitsAction
 
-    /** toggle habit reordering */
     data class OnToggleEditState(val pref: Boolean) : HabitsAction
 
-    /** reorder a single habit [from]: from Index [to]: to Index */
     data class OnTransientHabitReorder(val from: Int, val to: Int) : HabitsAction
 
     data object DismissAddHabitDialog : HabitsAction
 
-    /** open habit upsert sheet */
     data object OnAddHabitClicked : HabitsAction
 
-    /** set [habit]'s id to view analytics for */
     data class PrepareAnalytics(val habit: Habit?) : HabitsAction
 
     data class AddHabit(val habit: Habit) : HabitsAction
 
     data class DeleteHabit(val habit: Habit) : HabitsAction
 
-    /** Add/Remove status for [habit] at given [date] */
     data class InsertStatus(val habit: Habit, val date: LocalDate) : HabitsAction
 
     data class InsertMeasuredStatus(val habit: Habit, val date: LocalDate, val value: Double) :
@@ -58,16 +48,13 @@ sealed interface HabitsAction {
 
     data class FetchCompletedHabitsForDate(val date: LocalDate?) : HabitsAction
 
-    /** select the list filter (Today / All / category) */
     data class ChangeFilter(val filter: HabitFilter) : HabitsAction
 
     data class AddHabitCategory(val category: HabitCategory) : HabitsAction
 
-    /** deletes the category and all habits in it */
     data class DeleteHabitCategory(val category: HabitCategory) : HabitsAction
 
     data class ReorderHabitCategories(val mapping: List<Pair<Int, HabitCategory>>) : HabitsAction
 
-    /** scope overall analytics to a category, null = all habits */
     data class ChangeAnalyticsCategory(val categoryId: Long?) : HabitsAction
 }

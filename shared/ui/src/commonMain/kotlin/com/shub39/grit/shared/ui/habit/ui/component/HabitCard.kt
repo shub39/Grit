@@ -74,7 +74,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.vectorResource
 
-/** Habit Card for list */
 @Composable
 fun HabitCard(
     habitWithAnalytics: HabitWithAnalytics,
@@ -93,7 +92,6 @@ fun HabitCard(
     val today = LocalDate.now()
     val canCompleteToday = today.dayOfWeek in habitWithAnalytics.habit.days
 
-    // animated colors
     val cardContent by
         animateColorAsState(
             targetValue =
@@ -104,8 +102,6 @@ fun HabitCard(
             animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "cardBackground",
         )
-    // Held as a State and read in the draw phase below, so the card surface colour never enters
-    // composition and does not recompose the card on every animation frame.
     val cardBackground =
         animateColorAsState(
             targetValue =
@@ -131,7 +127,6 @@ fun HabitCard(
     Card(
         colors =
             CardDefaults.outlinedCardColors(
-                // The container is painted in the draw phase instead of being handed to the card.
                 containerColor = Color.Transparent,
                 contentColor = cardContent,
             ),
@@ -147,8 +142,6 @@ fun HabitCard(
         modifier =
             modifier
                 .drawBehind {
-                    // The shape is filled directly instead of using `Modifier.clip`, so the card
-                    // does not gain an extra graphics layer in the scrolling list.
                     drawPath(
                         path =
                             Path().apply {

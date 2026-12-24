@@ -37,7 +37,6 @@ import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
 import com.shub39.grit.shared.ui.isWidthCompact
 
-/** A [Scene] that displays a list and a detail [NavEntry] side-by-side in a 40/60 split. */
 data class ListDetailScene<T : Any>(
     override val key: Any,
     override val previousEntries: List<NavEntry<T>>,
@@ -46,13 +45,10 @@ data class ListDetailScene<T : Any>(
 ) : Scene<T> {
     override val entries: List<NavEntry<T>> = listOf(listEntry, detailEntry)
     override val content: @Composable (() -> Unit) = {
-        // Both panes are composed simultaneously, so a shared key would be registered twice within
-        // the same target state. Multi-pane scenes therefore opt out of shared transitions.
         CompositionLocalProvider(LocalSharedTransitionsEnabled provides false) {
             Row(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.weight(0.4f)) { listEntry.Content() }
 
-                // Let the detail entry know not to display a back button.
                 CompositionLocalProvider(LocalBackButtonVisibility provides false) {
                     Column(modifier = Modifier.weight(0.6f)) {
                         AnimatedContent(
@@ -72,16 +68,8 @@ data class ListDetailScene<T : Any>(
     }
 
     companion {
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
-         * list pane of a [ListDetailScene].
-         */
         fun listPane() = metadata { put(ListKey, true) }
 
-        /**
-         * Helper function to add metadata to a [NavEntry] indicating it can be displayed in the
-         * detail pane of a the [ListDetailScene].
-         */
         fun detailPane() = metadata { put(DetailKey, true) }
     }
 
@@ -90,22 +78,8 @@ data class ListDetailScene<T : Any>(
     object DetailKey : NavMetadataKey<Boolean>
 }
 
-/**
- * This `CompositionLocal` can be used by a detail `NavEntry` to decide whether to display a back
- * button. Default is `true`. It is set to `false` for a detail `NavEntry` when being displayed in a
- * `ListDetailScene`.
- */
 val LocalBackButtonVisibility = compositionLocalOf { true }
 
-/**
- * A [SceneStrategy] that returns a [ListDetailScene] if:
- * - the window width is over 600dp
- * - A `Detail` entry is the last item in the back stack
- * - A `List` entry is in the back stack
- *
- * Notably, when the detail entry changes the scene's key does not change. This allows the scene,
- * rather than the NavDisplay, to handle animations when the detail entry changes.
- */
 class ListDetailSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : SceneStrategy<T> {
 
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
@@ -121,9 +95,6 @@ class ListDetailSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : S
         val detailIndex = entries.indexOf(detailEntry)
         if (listIndex >= detailIndex) return null
 
-        // We use the list's contentKey to uniquely identify the scene.
-        // This allows the detail panes to be animated in and out by the scene, rather than
-        // having NavDisplay animate the whole scene out when the selected detail item changes.
         val sceneKey = listEntry.contentKey
 
         return ListDetailScene(

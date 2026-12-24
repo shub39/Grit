@@ -61,7 +61,6 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.stringResource
 
-/** Habit heat map, GitHub contributions style map showing no of habits completed in a day */
 @Composable
 fun HabitHeatMap(
     heatMapState: HeatMapCalendarState,

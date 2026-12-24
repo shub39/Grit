@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
-// Wrapper to center everything
 @Composable
 fun PageFill(
     modifier: Modifier = Modifier.fillMaxSize(),
