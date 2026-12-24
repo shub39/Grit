@@ -53,8 +53,16 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
 
     override fun getStartingSectionPref(): Flow<Sections> =
         datastore.data.map { pref ->
-            val page = pref[startingSectionKey] ?: Sections.TASKS.name
-            return@map Sections.valueOf(page)
+            try {
+                val style = pref[startingSectionKey] ?: Sections.TASKS.name
+                return@map Sections.valueOf(style)
+            } catch (_: Exception) {
+                return@map if (pref[startingSectionKey]?.contains("Task", true) == true) {
+                    Sections.TASKS
+                } else {
+                    Sections.HABITS
+                }
+            }
         }
 
     override suspend fun setStartingPage(page: Sections) {
