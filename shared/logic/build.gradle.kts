@@ -111,14 +111,19 @@ val generateChangelog =
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.add("-Xcontext-sensitive-resolution")
-        freeCompilerArgs.add("-Xexpect-actual-classes")
+        freeCompilerArgs.addAll(
+            "-Xreturn-value-checker=full",
+            "-Xexpect-actual-classes",
+            "-Xcontext-sensitive-resolution",
+            "-Xcompanion-blocks-and-extensions",
+            "-Xfull-value-classes"
+        )
+        optIn.addAll(
+            "ExperimentalStdlibApi"
+        )
     }
 
     jvm()
-
-    iosArm64()
-    iosSimulatorArm64()
 
     android {
         namespace = "com.shub39.grit.logic"
@@ -153,15 +158,12 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.kotlinx.coroutines.swing)
         }
-        iosMain.dependencies { implementation(libs.androidx.sqlite.bundled) }
     }
 }
 
 dependencies {
     add("kspJvm", libs.androidx.room.compiler)
     add("kspAndroid", libs.androidx.room.compiler)
-    add("kspIosArm64", libs.androidx.room.compiler)
-    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
 }
 
 room3 { schemaDirectory("$projectDir/schemas") }

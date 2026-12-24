@@ -59,7 +59,7 @@ actual fun GritTheme(theme: Theme, content: @Composable (() -> Unit)) {
             else -> dynamicColorScheme
         }
 
-    CompositionLocalProvider(LocalProgressiveBlurEnabled provides theme.isProgressiveBlurEnabled) {
+    CompositionLocalProvider(LocalProgressiveBlurEnabled provides false) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),

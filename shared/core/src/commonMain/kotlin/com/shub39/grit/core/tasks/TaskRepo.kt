@@ -18,7 +18,6 @@ package com.shub39.grit.core.tasks
 
 import kotlinx.coroutines.flow.Flow
 
-/** Interface for tasks repository */
 interface TaskRepo {
     fun getTasksFlow(): Flow<Map<Category, List<TaskWithSubTasks>>>
 
@@ -28,6 +27,7 @@ interface TaskRepo {
 
     suspend fun getSubTasks(): List<SubTask>
 
+    @IgnorableReturnValue
     suspend fun upsertSubTask(subTask: SubTask): Long
 
     suspend fun deleteSubTask(subTask: SubTask)
@@ -40,6 +40,7 @@ interface TaskRepo {
 
     suspend fun updateTaskIndexById(id: Long, index: Int)
 
+    @IgnorableReturnValue
     suspend fun upsertTask(task: Task): Long
 
     suspend fun deleteTask(task: Task)

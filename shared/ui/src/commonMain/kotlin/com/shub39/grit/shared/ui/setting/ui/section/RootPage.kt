@@ -197,11 +197,11 @@ fun RootPage(
                             },
                             trailingContent = {
                                 ExpressiveSwitch(
-                                    checked = state.startingPage == Sections.Habits,
+                                    checked = state.startingPage == Sections.HABITS,
                                     onCheckedChange = {
                                         onAction(
                                             SettingsAction.ChangeStartingPage(
-                                                if (it) Sections.Habits else Sections.Tasks
+                                                if (it) Sections.HABITS else Sections.TASKS
                                             )
                                         )
                                     },

@@ -19,9 +19,9 @@ package com.shub39.grit.logic
 import com.shub39.grit.core.GritLogger
 import com.shub39.grit.core.app.Changelog
 import com.shub39.grit.core.interfaces.ChangelogManager
-import com.shub39.grit.core.ioDispatcher
 import com.shub39.grit.logic.generated.ChangelogData
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +36,7 @@ class ChangelogManagerImpl : ChangelogManager {
     override val changelogs: Flow<Changelog> = _changelogs.asStateFlow()
 
     init {
-        CoroutineScope(ioDispatcher).launch { getChangelogs() }
+        CoroutineScope(Dispatchers.IO).launch { getChangelogs() }
     }
 
     private suspend fun getChangelogs() {

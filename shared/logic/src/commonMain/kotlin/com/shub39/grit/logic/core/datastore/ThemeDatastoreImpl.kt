@@ -26,7 +26,6 @@ import com.shub39.grit.core.interfaces.ThemeDatastore
 import com.shub39.grit.core.theme.AppTheme
 import com.shub39.grit.core.theme.Fonts
 import com.shub39.grit.core.theme.PaletteStyle
-import com.shub39.grit.core.theme.defaultProgressiveBlurEnabled
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.Single
@@ -113,7 +112,7 @@ class ThemeDatastoreImpl(private val datastore: DataStore<Preferences>) : ThemeD
     }
 
     override fun getProgressiveBlurFlow(): Flow<Boolean> =
-        datastore.data.map { prefs -> prefs[progressiveBlurKey] ?: defaultProgressiveBlurEnabled() }
+        datastore.data.map { prefs -> prefs[progressiveBlurKey] ?: false }
 
     override suspend fun setProgressiveBlur(pref: Boolean) {
         datastore.edit { prefs -> prefs[progressiveBlurKey] = pref }

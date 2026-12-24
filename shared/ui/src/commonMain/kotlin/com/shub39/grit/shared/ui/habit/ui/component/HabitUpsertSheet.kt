@@ -70,6 +70,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitCategory
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.now
 import com.shub39.grit.core.toFormattedString
 import com.shub39.grit.shared.ui.components.ExpressiveSwitch
@@ -144,7 +145,7 @@ fun HabitUpsertSheetContent(
     var timePickerDialog by rememberSaveable { mutableStateOf(false) }
 
     var currentHabitType by remember {
-        mutableStateOf(if (newHabit.isMeasurable) HabitType.MEASURE_ABLE else HabitType.YES_NO)
+        mutableStateOf(if (newHabit.isMeasurable()) HabitType.MEASURE_ABLE else HabitType.YES_NO)
     }
 
     val titleTextFieldState =

@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitCategory
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.now
 import com.shub39.grit.core.tasks.CategoryColors
 import com.shub39.grit.shared.ui.ContentMaxWidth
@@ -386,7 +387,7 @@ private fun HabitsListContent(
                         habitWithAnalytics = habitWithAnalytics,
                         completed = completed,
                         onInsertStatus = { habit, date, value ->
-                            if (habitWithAnalytics.habit.isMeasurable) {
+                            if (habitWithAnalytics.habit.isMeasurable()) {
                                 showMeasuredHabitStatusAddDialog =
                                     AddMeasuredHabitStatus(habit, date, value)
                             } else onAction(HabitsAction.InsertStatus(habit, date))

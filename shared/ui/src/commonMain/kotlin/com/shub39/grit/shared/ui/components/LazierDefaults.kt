@@ -149,7 +149,7 @@ object LazierDefaults {
         if (edges == LazierBlur.None || !progressiveBlurPossible()) return null
         if (!LocalProgressiveBlurEnabled.current) return null
 
-        val blurTop = edges == LazierBlur.Top || edges == LazierBlur.Top
+        val blurTop = edges == LazierBlur.Top
 
         return when {
             blurTop ->

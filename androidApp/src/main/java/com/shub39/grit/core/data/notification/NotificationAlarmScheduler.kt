@@ -31,7 +31,8 @@ import com.shub39.grit.core.tasks.SubTask
 import com.shub39.grit.core.tasks.Task
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import org.koin.core.annotation.Single
@@ -76,7 +77,10 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            scheduleTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+            scheduleTime.toInstant(
+                TimeZoneContext.System.currentTimeZone(),
+                TransitionHandler.USE_OFFSET_BEFORE
+            ).toEpochMilliseconds(),
             pendingIntent,
         )
 
@@ -111,7 +115,10 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            scheduleTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+            scheduleTime.toInstant(
+                TimeZoneContext.System.currentTimeZone(),
+                TransitionHandler.USE_OFFSET_BEFORE
+            ).toEpochMilliseconds(),
             pendingIntent,
         )
 
@@ -146,7 +153,10 @@ class NotificationAlarmScheduler(private val context: Context) : AlarmScheduler 
 
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            scheduleTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+            scheduleTime.toInstant(
+                TimeZoneContext.System.currentTimeZone(),
+                TransitionHandler.USE_OFFSET_BEFORE
+            ).toEpochMilliseconds(),
             pendingIntent,
         )
 

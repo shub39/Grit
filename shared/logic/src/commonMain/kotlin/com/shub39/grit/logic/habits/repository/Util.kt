@@ -22,6 +22,7 @@ import com.shub39.grit.core.habits.MeasurableTargets
 import com.shub39.grit.core.habits.Target
 import com.shub39.grit.core.habits.WeekDayFrequencyData
 import com.shub39.grit.core.habits.WeeklyComparisonData
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.now
 import kotlin.math.roundToInt
 import kotlinx.datetime.DatePeriod
@@ -242,7 +243,7 @@ fun calculateMeasurableTargets(
     statuses: List<HabitStatus>,
     firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
 ): MeasurableTargets {
-    if (!habit.isMeasurable) return emptyMeasurableTargets()
+    if (!habit.isMeasurable()) return emptyMeasurableTargets()
 
     val today = LocalDate.now()
     val statusMap = statuses.associateBy { it.date }

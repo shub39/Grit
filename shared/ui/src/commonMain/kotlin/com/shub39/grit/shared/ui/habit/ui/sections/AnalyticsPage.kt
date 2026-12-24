@@ -59,6 +59,7 @@ import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.WeeklyTimePeriod
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.getGridMinWidth
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
@@ -211,13 +212,13 @@ fun AnalyticsPage(
 
             item {
                 WeeklyHeatMap(
-                    isMeasurable = currentHabit.habit.isMeasurable,
+                    isMeasurable = currentHabit.habit.isMeasurable(),
                     targetValue = currentHabit.habit.targetValue,
                     heatMapState = heatMapState,
                     statuses = currentHabit.statuses,
                     days = currentHabit.habit.days,
                     onDateClick = { date, value ->
-                        if (currentHabit.habit.isMeasurable) {
+                        if (currentHabit.habit.isMeasurable()) {
                             insertStatusDialog =
                                 InsertMeasuredHabitsStatus(date = date, value = value)
                         } else {
@@ -230,7 +231,7 @@ fun AnalyticsPage(
             item {
                 CalendarMap(
                     canSeeContent = isUserSubscribed,
-                    isMeasurable = currentHabit.habit.isMeasurable,
+                    isMeasurable = currentHabit.habit.isMeasurable(),
                     targetValue = currentHabit.habit.targetValue,
                     calendarState = calendarState,
                     onNavigateToPaywall = onNavigateToPaywall,
@@ -238,7 +239,7 @@ fun AnalyticsPage(
                     days = currentHabit.habit.days,
                     onNavigateToCalendar = onNavigateToCalendar,
                     onDateClick = { date, value ->
-                        if (currentHabit.habit.isMeasurable) {
+                        if (currentHabit.habit.isMeasurable()) {
                             insertStatusDialog = InsertMeasuredHabitsStatus(date, value)
                         } else {
                             onAction(HabitsAction.InsertStatus(currentHabit.habit, date))
@@ -247,7 +248,7 @@ fun AnalyticsPage(
                 )
             }
 
-            if (currentHabit.habit.isMeasurable) {
+            if (currentHabit.habit.isMeasurable()) {
                 item {
                     Targets(
                         days = currentHabit.habit.days,

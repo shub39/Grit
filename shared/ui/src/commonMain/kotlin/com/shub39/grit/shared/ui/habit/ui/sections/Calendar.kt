@@ -51,6 +51,8 @@ import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.CalendarType
 import com.shub39.grit.core.habits.Habit
 import com.shub39.grit.core.habits.HabitWithAnalytics
+import com.shub39.grit.core.habits.isMeasurable
+import com.shub39.grit.core.habits.statusByDate
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
 import com.shub39.grit.shared.ui.WindowSize.Companion.isWidthExpanded
@@ -94,7 +96,7 @@ fun Calendar(
 
     val currentHabit =
         state.habitsWithAnalytics.find { it.habit.id == state.analyticsHabitId } ?: return
-    val isMeasurable = currentHabit.habit.isMeasurable
+    val isMeasurable = currentHabit.habit.isMeasurable()
     val windowSizeClass = LocalWindowSizeClass.current
     val today = LocalDate.now()
     val edgeWeeks = listOf(state.startingDay, daysStartingFrom(state.startingDay).last())
@@ -250,9 +252,9 @@ private fun YearlyCalendar(
                 if (day.date.yearMonth <= today.yearMonth) {
                     YearlyCalendarDayContent(
                         targetValue = currentHabit.habit.targetValue,
-                        isMeasurable = currentHabit.habit.isMeasurable,
+                        isMeasurable = currentHabit.habit.isMeasurable(),
                         day = day,
-                        statusByDate = currentHabit.statusByDate,
+                        statusByDate = currentHabit.statusByDate(),
                         today = today,
                         habitDays = currentHabit.habit.days,
                         edgeWeeks = edgeWeeks,
@@ -294,9 +296,9 @@ private fun MonthlyCalendar(
             dayContent = { day ->
                 MonthlyCalendarDayContent(
                     targetValue = currentHabit.habit.targetValue,
-                    isMeasurable = currentHabit.habit.isMeasurable,
+                    isMeasurable = currentHabit.habit.isMeasurable(),
                     day = day,
-                    statusByDate = currentHabit.statusByDate,
+                    statusByDate = currentHabit.statusByDate(),
                     today = today,
                     habitDays = currentHabit.habit.days,
                     edgeWeeks = edgeWeeks,

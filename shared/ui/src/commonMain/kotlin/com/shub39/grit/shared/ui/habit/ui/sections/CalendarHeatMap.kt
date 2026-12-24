@@ -76,6 +76,7 @@ import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.Year
 import com.kizitonwose.calendar.core.now
 import com.shub39.grit.core.habits.CalendarType
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.toFormattedString
 import com.shub39.grit.shared.ui.ContentMaxWidth
 import com.shub39.grit.shared.ui.LocalWindowSizeClass
@@ -176,7 +177,7 @@ fun CalendarHeatMap(
                                             ),
                                     content = { Text(habit.title) },
                                     trailingContent = {
-                                        if (habit.isMeasurable) {
+                                        if (habit.isMeasurable()) {
                                             value?.let {
                                                 Card(
                                                     colors =

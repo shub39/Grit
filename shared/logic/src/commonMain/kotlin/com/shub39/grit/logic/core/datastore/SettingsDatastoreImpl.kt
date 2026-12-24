@@ -53,7 +53,7 @@ class SettingsDatastoreImpl(private val datastore: DataStore<Preferences>) : Set
 
     override fun getStartingSectionPref(): Flow<Sections> =
         datastore.data.map { pref ->
-            val page = pref[startingSectionKey] ?: Sections.Tasks.name
+            val page = pref[startingSectionKey] ?: Sections.TASKS.name
             return@map Sections.valueOf(page)
         }
 

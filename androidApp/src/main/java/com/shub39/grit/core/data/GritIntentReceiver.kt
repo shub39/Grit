@@ -24,6 +24,7 @@ import com.shub39.grit.core.GritLogger
 import com.shub39.grit.core.data.notification.GritNotificationManager
 import com.shub39.grit.core.habits.HabitRepo
 import com.shub39.grit.core.habits.HabitStatusHandler
+import com.shub39.grit.core.habits.isMeasurable
 import com.shub39.grit.core.interfaces.AlarmScheduler
 import com.shub39.grit.core.interfaces.IntentActions
 import com.shub39.grit.core.interfaces.SettingsDatastore
@@ -171,7 +172,7 @@ class GritIntentReceiver : BroadcastReceiver(), KoinComponent {
 
             val statusHandler = get<HabitStatusHandler>()
 
-            if (habit.isMeasurable) {
+            if (habit.isMeasurable()) {
                 val parsedValue = inputString?.toDoubleOrNull()
                 if (parsedValue == null || parsedValue <= 0.0) {
                     GritLogger.e(TAG, "Invalid progress input for measurable habit: '$inputString'")

@@ -14,7 +14,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-package com.shub39.grit.core.theme
+package com.shub39.grit.core.habits
 
-/** Progressive blur cannot be rendered on the desktop target, so it starts disabled. */
-actual fun defaultProgressiveBlurEnabled(): Boolean = false
+import kotlinx.datetime.LocalDate
+
+
+fun Habit.isMeasurable(): Boolean = targetValue > 0.0
+
+fun HabitStatus?.isCompletedToday(): Boolean = this != null && this.value > 0.0
+
+fun HabitWithAnalytics.statusByDate(): Map<LocalDate, HabitStatus> = statuses.associateBy { it.date }

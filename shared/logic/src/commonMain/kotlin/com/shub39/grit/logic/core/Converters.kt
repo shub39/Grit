@@ -21,7 +21,8 @@ import kotlin.time.Instant
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
@@ -42,13 +43,17 @@ object Converters {
     @ColumnTypeConverter
     fun dateFromTimestamp(value: Long?): LocalDateTime? {
         return value?.let {
-            Instant.fromEpochSeconds(value).toLocalDateTime(TimeZone.currentSystemDefault())
+            Instant.fromEpochSeconds(value)
+                .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
         }
     }
 
     @ColumnTypeConverter
     fun dateToTimestamp(date: LocalDateTime?): Long? {
-        return date?.toInstant(TimeZone.currentSystemDefault())?.epochSeconds
+        return date?.toInstant(
+            TimeZoneContext.System.currentTimeZone(),
+            TransitionHandler.USE_OFFSET_BEFORE
+        )?.epochSeconds
     }
 
     @ColumnTypeConverter

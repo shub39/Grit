@@ -65,7 +65,7 @@ class SettingsViewModel(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsState())
 
-    fun onAction(action: SettingsAction) =
+    fun onAction(action: SettingsAction) {
         viewModelScope.launch {
             when (action) {
                 is ChangeAmoled -> themeDatastore.setAmoledPref(action.pref)
@@ -132,6 +132,7 @@ class SettingsViewModel(
                 is ChangeProgressiveBlur -> themeDatastore.setProgressiveBlur(action.pref)
             }
         }
+    }
 
     private fun getBiometricStatus() {
         _state.update {
@@ -149,7 +150,7 @@ class SettingsViewModel(
         }
     }
 
-    private fun observeJob() =
+    private fun observeJob() {
         viewModelScope.launch {
             observeJob?.cancel()
             observeJob = launch {
@@ -224,15 +225,7 @@ class SettingsViewModel(
                     .getBiometricLockPref()
                     .onEach { flow -> _state.update { it.copy(isBiometricLockOn = flow) } }
                     .launchIn(this)
-
-                themeDatastore
-                    .getProgressiveBlurFlow()
-                    .onEach { flow ->
-                        _state.update {
-                            it.copy(theme = it.theme.copy(isProgressiveBlurEnabled = flow))
-                        }
-                    }
-                    .launchIn(this)
             }
         }
+    }
 }

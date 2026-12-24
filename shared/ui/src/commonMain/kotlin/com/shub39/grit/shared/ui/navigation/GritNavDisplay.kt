@@ -67,8 +67,8 @@ fun GritNavDisplay(
             TopLevelBackStack(
                 startKey =
                     when (globalState.startingSection) {
-                        Sections.Tasks -> TaskList
-                        Sections.Habits -> HabitsList
+                        Sections.TASKS -> TaskList
+                        Sections.HABITS -> HabitsList
                     }
             )
         }

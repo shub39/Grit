@@ -171,7 +171,7 @@ fun LookAndFeelPage(
                             },
                             trailingContent = {
                                 ExpressiveSwitch(
-                                    checked = state.theme.isProgressiveBlurEnabled,
+                                    checked = false,
                                     onCheckedChange = {
                                         onAction(SettingsAction.ChangeProgressiveBlur(it))
                                     },
