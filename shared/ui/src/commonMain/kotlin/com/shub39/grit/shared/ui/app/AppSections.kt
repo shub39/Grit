@@ -43,23 +43,5 @@ sealed interface AppSections : NavKey {
                 }
             }
         }
-
-        val mainRoutes: List<AppSections> = listOf(TaskPages, HabitPages, SettingsPages)
-    }
-}
-
-fun AppSections.toStringRes(): StringResource {
-    return when (this) {
-        HabitPages -> Res.string.habits
-        TaskPages -> Res.string.tasks
-        SettingsPages -> Res.string.settings
-    }
-}
-
-fun AppSections.toIconRes(): DrawableResource {
-    return when (this) {
-        HabitPages -> Res.drawable.alarm
-        TaskPages -> Res.drawable.check_list
-        SettingsPages -> Res.drawable.settings
     }
 }

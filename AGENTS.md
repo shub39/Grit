@@ -1,7 +1,9 @@
 ## Codebase Rules
+
 * Run `./gradlew spotlessApply` after finishing changes
 * Do not add unnecessary comments. Do not explain changes in comments
 * Keep files under 500 LOC
+* Keep code human-readable
 
 ## Issues and PR guidelines
 
