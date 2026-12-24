@@ -138,7 +138,7 @@ fun CalendarHeatMap(
 
         if (state.overallAnalytics.completedHabits != null) {
             GritBottomSheet(onDismissRequest = { selectDay(null) }, padding = 16.dp) {
-                state.overallAnalytics.completedHabits?.let { (date, habits) ->
+                state.overallAnalytics.completedHabits?.let { [date, habits] ->
                     Text(
                         text = date.toFormattedString(),
                         fontFamily = flexFontRounded(),
@@ -149,7 +149,7 @@ fun CalendarHeatMap(
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         if (habits.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(4.dp))
-                            habits.toList().forEachIndexed { index, (habit, value) ->
+                            habits.toList().forEachIndexed { index, [habit, value] ->
                                 val shape =
                                     when {
                                         habits.size == 1 -> RoundedCornerShape(12.dp)

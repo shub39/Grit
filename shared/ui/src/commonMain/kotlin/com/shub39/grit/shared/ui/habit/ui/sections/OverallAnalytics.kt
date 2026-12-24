@@ -70,6 +70,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun OverallAnalytics(
+    modifier: Modifier = Modifier,
     state: HabitState,
     onAction: (HabitsAction) -> Unit,
     onNavigateBack: () -> Unit,
@@ -77,7 +78,6 @@ fun OverallAnalytics(
     onNavigateToCalendarHeatMap: () -> Unit,
     showNavigateBack: Boolean = true,
     isUserSubscribed: Boolean,
-    modifier: Modifier = Modifier,
     gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
 ) {
     val windowSizeClass = LocalWindowSizeClass.current

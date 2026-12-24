@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavMetadataKey
@@ -40,11 +39,9 @@ data class TwoPaneScene<T : Any>(
 ) : Scene<T> {
     override val entries: List<NavEntry<T>> = listOf(firstEntry, secondEntry)
     override val content: @Composable (() -> Unit) = {
-        CompositionLocalProvider(LocalSharedTransitionsEnabled provides false) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                Column(modifier = Modifier.weight(0.5f)) { firstEntry.Content() }
-                Column(modifier = Modifier.weight(0.5f)) { secondEntry.Content() }
-            }
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.weight(0.5f)) { firstEntry.Content() }
+            Column(modifier = Modifier.weight(0.5f)) { secondEntry.Content() }
         }
     }
 
@@ -67,7 +64,7 @@ class TwoPaneSceneStrategy<T : Any>(val windowSizeClass: WindowSizeClass) : Scen
 
         return if (
             lastTwoEntries.size == 2 &&
-                lastTwoEntries.all { it.metadata.contains(TwoPaneScene.TwoPaneKey) }
+            lastTwoEntries.all { it.metadata.contains(TwoPaneScene.TwoPaneKey) }
         ) {
             val firstEntry = lastTwoEntries.first()
             val secondEntry = lastTwoEntries.last()

@@ -37,12 +37,12 @@ import com.shub39.grit.shared.ui.getSheetMaxWidth
 @Composable
 fun GritBottomSheet(
     onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
     sheetState: SheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
-    modifier: Modifier = Modifier,
     padding: Dp = 32.dp,
     content: @Composable (ColumnScope.() -> Unit),
 ) {

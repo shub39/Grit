@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.5.7
+- Fixed Janky Task List #348
+- Removed Progressive Blur UI elements. It will be readded when it's stable to use
+
 ## 6.5.6
 - Performance Fixes
 - Updated  Translations

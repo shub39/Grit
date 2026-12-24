@@ -74,7 +74,7 @@ internal fun HabitsListContent(
             onAction(HabitsAction.OnTransientHabitReorder(from.index, to.index))
         }
     var showMeasuredHabitStatusAddDialog: AddMeasuredHabitStatus? by retain {
-        mutableStateOf<AddMeasuredHabitStatus?>(null)
+        mutableStateOf(null)
     }
 
     Column(modifier = modifier) {

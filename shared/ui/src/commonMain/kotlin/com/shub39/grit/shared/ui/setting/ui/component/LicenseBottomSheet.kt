@@ -351,7 +351,7 @@ fun LicenseBottomSheet(modifier: Modifier = Modifier, onDismissRequest: () -> Un
         )
     }
 
-    GritBottomSheet(onDismissRequest = onDismissRequest, padding = 0.dp) {
+    GritBottomSheet(modifier = modifier, onDismissRequest = onDismissRequest, padding = 0.dp) {
         LazyColumn(
             modifier =
                 Modifier.clip(shapes.large)

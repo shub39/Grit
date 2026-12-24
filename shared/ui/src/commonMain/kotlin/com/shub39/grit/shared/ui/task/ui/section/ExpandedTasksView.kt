@@ -107,7 +107,7 @@ internal fun ExpandedTasksView(
         modifier = Modifier.fillMaxSize(),
     ) {
         items(items = tasksAndCategories, key = { it.first.id }, contentType = { "category" }) {
-            (category, groups) ->
+            [category, groups] ->
             val displayTasks = if (state.reorderTasks) groups.filter { !it.task.status } else groups
             var showReorderDialog by remember { mutableStateOf(false) }
 

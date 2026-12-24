@@ -158,7 +158,7 @@ class HabitViewModel(
                 }
 
                 is ReorderHabitCategories -> {
-                    action.mapping.forEach { (index, category) ->
+                    action.mapping.forEach { [index, category] ->
                         repo.upsertHabitCategory(category.copy(index = index))
                     }
                 }
