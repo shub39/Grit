@@ -16,10 +16,6 @@
  */
 package com.shub39.grit.shared.ui.task.ui.section
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -30,9 +26,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -40,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shub39.grit.core.tasks.Task
+import com.shub39.grit.core.tasks.TaskWithSubTasks
 import com.shub39.grit.shared.ui.components.Empty
 import com.shub39.grit.shared.ui.components.pageContentPadding
 import com.shub39.grit.shared.ui.task.TaskAction
@@ -64,158 +61,151 @@ internal fun CompactTasksView(
     onShowSubTasksSheet: (ShowSubTaskUpsertSheet) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val motionScheme = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = state.currentCategory?.id,
-        transitionSpec = {
-            fadeIn(motionScheme.fastEffectsSpec()) togetherWith
-                fadeOut(motionScheme.fastEffectsSpec())
-        },
-        modifier = Modifier.fillMaxSize(),
-    ) { categoryId ->
-        val category = state.tasks.keys.firstOrNull { it.id == categoryId }
-        if (category != null) {
-            val visibleTasks =
-                state.tasks[category].orEmpty().let {
-                    if (state.reorderTasks) it.filter { task -> !task.task.status } else it
-                }
-            var dragOrder by remember(categoryId) { mutableStateOf<List<Long>?>(null) }
-            val reorderableTasks =
-                dragOrder?.let { order ->
-                    val byId = visibleTasks.associateBy { it.task.id }
-                    val ordered = order.mapNotNull { byId[it] }
-                    val orderedIds = ordered.mapTo(mutableSetOf()) { it.task.id }
-                    ordered + visibleTasks.filterNot { it.task.id in orderedIds }
-                } ?: visibleTasks
+    val category = state.currentCategory ?: return
+    val categoryTasks = state.tasks[category].orEmpty()
+    val visibleTasks =
+        if (state.reorderTasks) categoryTasks.filter { task -> !task.task.status }
+        else categoryTasks
+    var dragOrder by remember(category.id) { mutableStateOf<List<Long>?>(null) }
+    val reorderableTasks = visibleTasks.orderedBy(dragOrder)
 
-            val currentVisibleTasks by rememberUpdatedState(visibleTasks)
-            val reorderableListState =
-                rememberReorderableLazyListState(lazyListState) { from, to ->
-                    val current = dragOrder ?: currentVisibleTasks.map { it.task.id }
-                    dragOrder =
-                        current.toMutableList().apply { add(to.index, removeAt(from.index)) }
-                }
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                state = lazyListState,
-                contentPadding = pageContentPadding(contentPadding),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                itemsIndexed(
-                    items = reorderableTasks,
-                    key = { _, it -> it.task.id },
-                    contentType = { _, _ -> "task" },
-                ) { index, taskWithSubTasks ->
-                    ReorderableItem(reorderableListState, key = taskWithSubTasks.task.id) {
-                        val cardShape = taskCardShape(index, reorderableTasks.size)
-
-                        TaskCard(
-                            taskWithSubTasks = taskWithSubTasks,
-                            dragState = isReorderMode,
-                            reorderIcon = {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.drag_indicator),
-                                    contentDescription = "Drag",
-                                    modifier =
-                                        Modifier.draggableHandle(
-                                            onDragStopped = {
-                                                onAction(
-                                                    TaskAction.ReorderTasks(
-                                                        reorderableTasks.mapIndexed { i, t ->
-                                                            i to t.task
-                                                        }
-                                                    )
-                                                )
-                                            }
-                                        ),
-                                )
-                            },
-                            is24Hr = state.is24Hour,
-                            shape = cardShape,
-                            onUpdateStatus = {
-                                when (it) {
-                                    TaskStatus -> {
-                                        if (!isReorderMode) {
-                                            val updatedTask =
-                                                taskWithSubTasks.task.copy(
-                                                    status = !taskWithSubTasks.task.status
-                                                )
-
-                                            onAction(TaskAction.UpsertTask(updatedTask))
-                                        }
-                                    }
-
-                                    is SubTaskStatus -> {
-                                        onAction(
-                                            TaskAction.UpsertSubTask(
-                                                it.subTask.copy(status = !it.subTask.status)
-                                            )
-                                        )
-                                    }
-                                }
-                            },
-                            onEdit = {
-                                if (!isReorderMode && !taskWithSubTasks.task.status) {
-                                    onEditTask(taskWithSubTasks.task)
-                                }
-                            },
-                            onShowSubTasksSheet = onShowSubTasksSheet,
-                        )
-                    }
-                }
-
-                if (state.reorderTasks) {
-                    val completedTasks =
-                        (state.tasks[category] ?: emptyList()).filter { it.task.status }
-
-                    if (reorderableTasks.isNotEmpty()) {
-                        item { Spacer(modifier = Modifier.height(16.dp)) }
-                    }
-                    itemsIndexed(
-                        items = completedTasks,
-                        key = { _, it -> it.task.id },
-                        contentType = { _, _ -> "completed_task" },
-                    ) { index, taskWithSubTasks ->
-                        val cardShape = taskCardShape(index, completedTasks.size)
-
-                        TaskCard(
-                            taskWithSubTasks = taskWithSubTasks,
-                            dragState = false,
-                            reorderIcon = {},
-                            is24Hr = state.is24Hour,
-                            shape = cardShape,
-                            onUpdateStatus = {
-                                when (it) {
-                                    TaskStatus -> {
-                                        if (!isReorderMode) {
-                                            val updatedTask =
-                                                taskWithSubTasks.task.copy(
-                                                    status = !taskWithSubTasks.task.status
-                                                )
-
-                                            onAction(TaskAction.UpsertTask(updatedTask))
-                                        }
-                                    }
-
-                                    is SubTaskStatus -> {
-                                        onAction(
-                                            TaskAction.UpsertSubTask(
-                                                it.subTask.copy(status = !it.subTask.status)
-                                            )
-                                        )
-                                    }
-                                }
-                            },
-                            onEdit = {},
-                            onShowSubTasksSheet = onShowSubTasksSheet,
-                        )
-                    }
-                }
-
-                if (reorderableTasks.isEmpty()) {
-                    item { Empty(modifier = Modifier.padding(top = 150.dp)) }
-                }
+    val currentVisibleTasks by rememberUpdatedState(visibleTasks)
+    val reorderableListState =
+        key(category.id) {
+            rememberReorderableLazyListState(lazyListState) { from, to ->
+                val current = dragOrder ?: currentVisibleTasks.map { it.task.id }
+                dragOrder = current.toMutableList().apply { add(to.index, removeAt(from.index)) }
             }
         }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = lazyListState,
+        contentPadding = pageContentPadding(contentPadding),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        itemsIndexed(
+            items = reorderableTasks,
+            key = { _, it -> it.task.id },
+            contentType = { _, _ -> "task" },
+        ) { index, taskWithSubTasks ->
+            ReorderableItem(reorderableListState, key = taskWithSubTasks.task.id) {
+                val cardShape = taskCardShape(index, reorderableTasks.size)
+
+                TaskCard(
+                    taskWithSubTasks = taskWithSubTasks,
+                    dragState = isReorderMode,
+                    reorderIcon = {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.drag_indicator),
+                            contentDescription = "Drag",
+                            modifier =
+                                Modifier.draggableHandle(
+                                    onDragStopped = {
+                                        val finalTasks = visibleTasks.orderedBy(dragOrder)
+
+                                        onAction(
+                                            TaskAction.ReorderTasks(
+                                                finalTasks.mapIndexed { i, t -> i to t.task }
+                                            )
+                                        )
+                                    }
+                                ),
+                        )
+                    },
+                    is24Hr = state.is24Hour,
+                    shape = cardShape,
+                    onUpdateStatus = {
+                        when (it) {
+                            TaskStatus -> {
+                                if (!isReorderMode) {
+                                    val updatedTask =
+                                        taskWithSubTasks.task.copy(
+                                            status = !taskWithSubTasks.task.status
+                                        )
+
+                                    onAction(TaskAction.UpsertTask(updatedTask))
+                                }
+                            }
+
+                            is SubTaskStatus -> {
+                                onAction(
+                                    TaskAction.UpsertSubTask(
+                                        it.subTask.copy(status = !it.subTask.status)
+                                    )
+                                )
+                            }
+                        }
+                    },
+                    onEdit = {
+                        if (!isReorderMode && !taskWithSubTasks.task.status) {
+                            onEditTask(taskWithSubTasks.task)
+                        }
+                    },
+                    onShowSubTasksSheet = onShowSubTasksSheet,
+                )
+            }
+        }
+
+        if (state.reorderTasks) {
+            val completedTasks = categoryTasks.filter { it.task.status }
+
+            if (reorderableTasks.isNotEmpty()) {
+                item { Spacer(modifier = Modifier.height(16.dp)) }
+            }
+            itemsIndexed(
+                items = completedTasks,
+                key = { _, it -> it.task.id },
+                contentType = { _, _ -> "completed_task" },
+            ) { index, taskWithSubTasks ->
+                val cardShape = taskCardShape(index, completedTasks.size)
+
+                TaskCard(
+                    taskWithSubTasks = taskWithSubTasks,
+                    dragState = false,
+                    reorderIcon = {},
+                    is24Hr = state.is24Hour,
+                    shape = cardShape,
+                    onUpdateStatus = {
+                        when (it) {
+                            TaskStatus -> {
+                                if (!isReorderMode) {
+                                    val updatedTask =
+                                        taskWithSubTasks.task.copy(
+                                            status = !taskWithSubTasks.task.status
+                                        )
+
+                                    onAction(TaskAction.UpsertTask(updatedTask))
+                                }
+                            }
+
+                            is SubTaskStatus -> {
+                                onAction(
+                                    TaskAction.UpsertSubTask(
+                                        it.subTask.copy(status = !it.subTask.status)
+                                    )
+                                )
+                            }
+                        }
+                    },
+                    onEdit = {},
+                    onShowSubTasksSheet = onShowSubTasksSheet,
+                )
+            }
+        }
+
+        if (reorderableTasks.isEmpty()) {
+            item { Empty(modifier = Modifier.padding(top = 150.dp)) }
+        }
     }
+}
+
+private fun List<TaskWithSubTasks>.orderedBy(order: List<Long>?): List<TaskWithSubTasks> {
+    if (order == null) return this
+
+    val byId = associateBy { it.task.id }
+    val ordered = order.mapNotNull { byId[it] }
+    val orderedIds = ordered.mapTo(mutableSetOf()) { it.task.id }
+
+    return ordered + filterNot { it.task.id in orderedIds }
 }
